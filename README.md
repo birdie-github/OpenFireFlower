@@ -1,0 +1,43 @@
+# OpenFireFlower
+
+A project to bring **magna’s FireFlower** to the web and to Linux, Windows, macOS and Android through an independent implementation.
+
+**Status** — Specification and implementation plan. There is no playable build in this repository yet. The first milestone is a reproducible shell flight and burst. The first public demo should run in a browser without installation.
+
+## The original
+
+FireFlower is a Japanese OpenGL screensaver for Windows. A shell climbs through a black sky, slows and opens into a sphere or a tilted ring. Sometimes each bright point opens again. Other shells leave hundreds of cooling sparks suspended along their paths. As the viewpoint moves, a thin line can resolve into a circle seen almost edge-on.
+
+The original documentation credits **magna** and dates the project to August 1999. The Japanese readme for the preliminary 1.70a release records an update on January 5, 2002. Its English companion describes the older 1.62 release. The 1.70a notes say the landscape option was disabled. We use 1.70a as the reference for the fireworks.
+
+The goal is to retain the timing, depth, variety and changing brightness that make the show distinctive. A fast renderer should let dense displays keep their rhythm. No recordings, server, external textures or network access should be necessary during playback.
+
+## Working documents
+
+| Start here | Purpose |
+| --- | --- |
+| [Algorithm specification](docs/SPECIFICATION.md) | Simulation, show timing, event semantics and numerical examples |
+| [Shell families](docs/EFFECTS.md) | How to compose and vary bursts, colors, satellites and trails |
+| [Picture formation](docs/RENDERING.md) | Moving camera, projected streaks, procedural light and batching |
+| [Validation](docs/VALIDATION.md) | Reproducible tests, visual comparisons and performance measurements |
+| [Implementation plan](docs/TASKS.md) | Ordered tasks and completion criteria for each target |
+| [Contributor instructions](AGENTS.md) | How to start a fresh implementation session |
+
+## Workflow
+
+1. Describe a behavior in mathematical or observable terms. Record the evidence and any uncertainty.
+2. Implement it independently in the shared simulation or rendering layer. Keep platform integration small.
+3. Run a deterministic test and inspect the moving result. Compare timing, silhouettes and brightness distributions. Record differences before tuning.
+4. Update the task list with the evidence. Keep the same reference scenes on every platform.
+
+The proposed baseline is a C++17 core with a batched renderer, compiled to WebAssembly for the web and native code elsewhere. See [the plan](docs/TASKS.md) for the platform boundaries and dependency budget.
+
+## Credit and provenance
+
+All credit for the original FireFlower goes to **magna**. This is an unofficial preservation effort. No endorsement or affiliation is implied.
+
+The specification draws on the supplied release documentation, technical analysis of the 1.70a executable and measurements from a separate experimental translation. The latter was useful for testing hypotheses. It has known differences from the Windows program and is excluded from the implementation inputs. We have not validated the entire specification against native playback. This is an independent implementation plan with a disclosed analysis history, not a claim of an entirely black-box study.
+
+Keep the original executable, translated routines, resource data and extracted artwork out of this repository. Create new source and procedural artwork. The original distribution describes FireFlower as freeware. We claim no rights to license the original. MIT is proposed for independently authored project code, subject to the maintainer’s license decision.
+
+If you are magna or have a public way to reach the author, we would love to hear from you through a [GitHub issue](https://github.com/birdie-github/OpenFireFlower/issues). Please keep private contact details private.
