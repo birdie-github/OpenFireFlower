@@ -1,0 +1,48 @@
+# Roadmap and acceptance criteria
+
+**Status** — Planning complete. Implementation has not started. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+
+## Proposed architecture
+
+Use a C++17 core, CMake and a small shared GPU rendering layer. Use desktop OpenGL 3.3 core, OpenGL ES 3.0 on Android and WebGL 2 through Emscripten for the browser. Prefer an SDL3 host for native windows, input and lifecycle if the first portability check supports it. Use the browser's canvas, animation callback and a thin HTML/JS host. Avoid shipping a browser runtime, scripting engine, image decoder, external asset pack or GUI toolkit. Keep the dependency decision reversible until the platform check.
+
+| Proposed path | Add when needed |
+| --- | --- |
+| `src/core/` | Simulation, shell recipes, deterministic show and math |
+| `src/render/` | View, instances, shaders, procedural light and resource lifetime |
+| `src/app/` | Shared playback and controls |
+| `platform/desktop/` | Linux, Windows and macOS startup and event loop |
+| `platform/web/` | Static page, browser input and WebAssembly integration |
+| `platform/android/` | Android project, lifecycle and packaging |
+| `tests/` | Headless fixtures, repeatable scenes and performance tools |
+| `docs/` | Specifications, build notes and measurements |
+
+Create only directories needed for current work. Do not make desktop development require the Android SDK, Emscripten or a graphics dependency for headless tests. Keep build products outside the source tree.
+
+## Shared simulation
+
+- [ ] **T01 — One shell.** Create the minimal CMake core and CTest executable, with no external dependencies. Implement fixed-tick flight, age and exactly one detonation event carrying position and velocity. Pass the [one-shell numerical tests](VALIDATION.md) through tick 150 and verify no second event. Document configure, build and test commands. No renderer yet.
+- [ ] **T02 — One burst.** Add an explicit seed and replayable sampler, sphere, ring and angular band about any axis. Connect the T01 event to one terminal group. Test distribution, zero velocity, color curves and full drain.
+- [ ] **T03 — Generations and trails.** Add carriers, companions, short ember clouds, staggered child fuses and persistent motes. Cover within-tick event spacing, drift, aging and simultaneous birth/death. Exercise tiny capacity and a 38,000-particle load without unbounded pending events.
+- [ ] **T04 — Automatic show.** Implement the [family recipes](EFFECTS.md), launch wave, selector epochs, four detail settings and seed replay. Produce a headless statistics report. Check selector distributions and verify independence from presentation and dropped optional particles.
+
+## First picture and web demo
+
+- [ ] **T05 — Camera and rendering inputs.** Implement the [view and footprint math](RENDERING.md), frustum handling, independent procedural masks and compact draw inputs. Test projection, view-parallel velocity, tail direction, color saturation and portrait framing without a display.
+- [ ] **T06 — First interactive build.** Verify the context and extension requirements of the proposed backends. Record the smallest viable native dependency and GL function-loading strategy. Render the T01–T05 scenes in one desktop development window using instanced additive layers. Confirm draw calls stay bounded as particle count grows. Include resize, close, camera hold, pause and deterministic replay.
+- [ ] **T07 — Browser demo.** Build the same core and renderer with Emscripten for WebGL 2. Produce a static, self-contained directory with relative assets suitable for a GitHub Pages project subpath. Document local HTTP serving. Verify motion in a real browser, high-DPI resize, touch and keyboard controls, user-initiated fullscreen, background suspension, context restoration and a clear unsupported-device message. No CDN or server-side logic. Publish only when authorized.
+- [ ] **T08 — Calibrate the picture.** Compare seeded desktop and browser scenes across 4:3, widescreen and portrait. Check exposure, flash timing, trails and glitter. Record novel render captures and measurements where appropriate. Track unresolved differences from native reference observations separately. Update the README with verified demo instructions.
+
+## Native applications
+
+These tasks can proceed independently after T06. Deliver ordinary standalone applications first. OS screensaver registration, store distribution, live wallpaper and installers are separate decisions.
+
+- [ ] **T09 — Linux.** Produce a release build with a documented dependency list and relocatable bundle or package. Test windowed and fullscreen on X11 and Wayland where available, including focus changes, display scaling and clean exit. Record remaining gaps and inspect dynamic dependencies.
+- [ ] **T10 — Windows.** Build an x64 release and portable ZIP. Check the runtime DLL set on a clean system, DPI changes, graphics initialization errors, fullscreen and exit without installation.
+- [ ] **T11 — macOS.** Build an application bundle and verify the selected graphics context and shader version on macOS. Exercise Retina backing size, native fullscreen, suspend and quit. Document tested architectures and signing or notarization status. Keep distribution credentials outside the repository.
+- [ ] **T12 — Android.** Use the NDK with a minimal Gradle host. Produce an installable test APK for arm64. Verify touch controls, rotation, surface recreation, pause/resume, back navigation and sustained frame pacing on a device or emulator. Record which was used. No unnecessary permissions. Keep signing keys private.
+
+## Release readiness
+
+- [ ] **T13 — Performance review.** Run the [validation protocol](VALIDATION.md). Profile simulation, submission and fill separately. Compare before and after any optimization, including memory, battery-sensitive behavior and fidelity at saturation.
+- [ ] **T14 — Automation and release.** Add or consolidate target-specific CI builds and headless tests. Verify artifacts from clean checkouts and document optional SDKs, download sizes, runtime dependencies, licenses and checksums. Confirm the license for independently authored code with the maintainer before release. Link only tested builds and authorized deployments.
