@@ -62,6 +62,8 @@ For native comparisons use authorized playback observations if available. Compar
 
 ## Performance protocol
 
+See the [desktop performance review](PERFORMANCE.md) for the profiling commands, software-rendering results and remaining hardware checks.
+
 Run optimized builds. Note CPU, GPU, driver, OS, browser, power mode, resolution, refresh cap, seed and detail. Warm up for 10 s. Measure at least 60 s of the same replay and report median, p95 and p99 frame times, live and visible counts, emissions skipped, dropped simulation time, draw calls and steady-state memory. Separate simulation, CPU submission and presentation wait. Collect GPU timing only when supported without forced synchronization.
 
 Aim for 60 Hz at 1080p on a named modern integrated GPU. This is a target, not a measured result. At a fixed count vary resolution to isolate pixel cost. At fixed resolution vary count and toggle halos to identify the bottleneck. Compare desktop, phone and browser results separately. Check thermal behavior on Android and verify near-idle work while hidden. Include a ten-minute soak, resize, fullscreen transitions, pause, background and graphics context recovery before release.

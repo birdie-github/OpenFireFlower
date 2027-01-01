@@ -10,6 +10,7 @@ public:
     void restart(int scene);
     void advance(double seconds);
     render::View frame(double aspect, std::vector<render::Instance>& lights) const;
+    const Simulation& simulation() const { return show_ ? show_->simulation() : *fixture_; }
     int scene() const { return scene_; }
     std::uint64_t elapsed() const { return ticks_; }
     std::uint64_t dropped() const { return dropped_; }

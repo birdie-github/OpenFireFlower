@@ -2,6 +2,7 @@
 import argparse
 import functools
 import http.server
+import math
 import threading
 from pathlib import Path
 
@@ -90,10 +91,37 @@ def exercise(browser, url):
     page.close()
 
 
+def profile(browser, url):
+    page=browser.new_page(viewport={"width": 1920, "height": 1080})
+    page.add_init_script("""
+    let start,last;
+    window.samples=[];
+    const raf=window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame=cb=>raf(t=>{
+      let a=performance.now(); cb(t);
+      start ??= a;
+      if(a-start>=10000 && a-start<70000) samples.push([a-last,performance.now()-a]);
+      last=a;
+    });
+    """)
+    page.goto(url)
+    page.wait_for_selector("nav")
+    page.wait_for_timeout(72000)
+    print(browser.version, page.evaluate("[sky.width, sky.height]"))
+    rows = page.evaluate("samples")
+    assert rows, "No animation callbacks recorded"
+    for label, values in zip(("interval", "callback"), zip(*rows)):
+        ordered = sorted(values)
+        print(label, len(rows), "median/p95/p99 ms",
+              [ordered[math.ceil(p * len(rows)) - 1] for p in (.5, .95, .99)])
+    page.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("build", type=Path)
     parser.add_argument("--chrome", type=Path)
+    parser.add_argument("--profile", action="store_true")
     args = parser.parse_args()
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(args.build))
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
@@ -101,6 +129,11 @@ def main():
         url = f"http://127.0.0.1:{server.server_port}/OpenFireFlower/"
         chrome = str(args.chrome.resolve()) if args.chrome else None
         browser = pw.chromium.launch(executable_path=chrome, args=["--enable-unsafe-swiftshader"])
+        if args.profile:
+            profile(browser, url)
+            browser.close()
+            server.shutdown()
+            return
         exercise(browser, url)
         browser.close()
         browser = pw.chromium.launch(executable_path=chrome, args=["--disable-webgl"])

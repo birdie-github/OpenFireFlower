@@ -78,8 +78,7 @@ void Playback::advance(double seconds)
 render::View Playback::frame(double aspect, std::vector<render::Instance>& lights) const
 {
     const auto view = render::orbit(double(camera_)/ticks_per_second, aspect);
-    const Simulation& sim = show_ ? show_->simulation() : *fixture_;
-    render::prepare(view, detail_, sim.particles(), lights, fraction_);
+    render::prepare(view, detail_, simulation().particles(), lights, fraction_);
     return view;
 }
 
