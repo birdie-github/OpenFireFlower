@@ -2,7 +2,17 @@
 
 A project to bring **magna’s FireFlower** to the web and to Linux, Windows, macOS and Android through an independent implementation.
 
-**Status** — Specification and implementation plan. There is no playable build in this repository yet. The first milestone is a reproducible shell flight and burst. The first public demo should run in a browser without installation.
+**Status** — The headless C++17 core simulates one shell through detonation. There is no renderer or playable build yet.
+
+## Build and test
+
+Use CMake 3.15 or later and a C++17 compiler. The core has no external dependencies. From the repository root run
+
+```sh
+cmake -S . -B ../build
+cmake --build ../build
+(cd ../build && ctest --output-on-failure)
+```
 
 ## The original
 

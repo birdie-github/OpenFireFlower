@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — Planning complete. Implementation has not started. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T01 complete. T02 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -21,7 +21,9 @@ Create only directories needed for current work. Do not make desktop development
 
 ## Shared simulation
 
-- [ ] **T01 — One shell.** Create the minimal CMake core and CTest executable, with no external dependencies. Implement fixed-tick flight, age and exactly one detonation event carrying position and velocity. Pass the [one-shell numerical tests](VALIDATION.md) through tick 150 and verify no second event. Document configure, build and test commands. No renderer yet.
+- [x] **T01 — One shell.** Create the minimal CMake core and CTest executable, with no external dependencies. Implement fixed-tick flight, age and exactly one detonation event carrying position and velocity. Pass the [one-shell numerical tests](VALIDATION.md) through tick 150 and verify no second event. Document configure, build and test commands. No renderer yet.
+
+  Evidence (Linux, GCC 14.2) — `cmake -S . -B ../build`, `cmake --build ../build` and `ctest --test-dir ../build --output-on-failure` passed. Checked ticks 1, 60 and 150, lateral motion and no repeat through tick 300. Also passed with `-Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined` and `ASAN_OPTIONS=detect_leaks=0` because tracing blocked LeakSanitizer. Numerical fixtures only.
 - [ ] **T02 — One burst.** Add an explicit seed and replayable sampler, sphere, ring and angular band about any axis. Connect the T01 event to one terminal group. Test distribution, zero velocity, color curves and full drain.
 - [ ] **T03 — Generations and trails.** Add carriers, companions, short ember clouds, distinct burst flashes, staggered child fuses and persistent motes. Cover within-tick event spacing, drift, aging and simultaneous birth/death. Exercise tiny capacity and a 38,000-particle load without unbounded pending events.
 - [ ] **T04 — Automatic show.** Implement the [family recipes](EFFECTS.md), randomized launch phase, conditional selector overrides, forced rare comet, selector epochs, four detail settings and seed replay. Produce a headless statistics report. Check selector distributions and verify independence from presentation and dropped optional particles.
