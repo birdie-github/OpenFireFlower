@@ -35,10 +35,25 @@ if(BUILD_TESTING)
     add_test(NAME rendering_inputs COMMAND view_test)
 endif()
 
+set(player_sources src/render/renderer.cpp src/app/playback.cpp)
 option(OPENFIREFLOWER_DESKTOP "Build the SDL3 desktop player" OFF)
 if(OPENFIREFLOWER_DESKTOP)
     find_package(SDL3 3.2 CONFIG REQUIRED)
-    add_executable(openfireflower platform/desktop/main.cpp platform/desktop/renderer.cpp
-                   src/app/playback.cpp)
+    add_executable(openfireflower platform/desktop/main.cpp ${player_sources})
     target_link_libraries(openfireflower PRIVATE fireflower_render SDL3::SDL3)
+endif()
+
+if(EMSCRIPTEN)
+    set(site "${CMAKE_BINARY_DIR}/OpenFireFlower")
+    add_executable(web_player platform/web/main.cpp ${player_sources})
+    target_link_libraries(web_player PRIVATE fireflower_render)
+    set_target_properties(web_player PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${site}"
+                          OUTPUT_NAME player SUFFIX ".js")
+    target_compile_options(web_player PRIVATE -fexceptions)
+    target_link_options(web_player PRIVATE --no-entry -fexceptions
+        -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sENVIRONMENT=web
+        -sMODULARIZE=1 -sEXPORT_NAME=createPlayer -sINITIAL_MEMORY=67108864)
+    foreach(asset index.html host.js)
+        configure_file(platform/web/${asset} "${site}/${asset}" COPYONLY)
+    endforeach()
 endif()

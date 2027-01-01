@@ -2,7 +2,23 @@
 
 A project to bring **magna’s FireFlower** to the web and to Linux, Windows, macOS and Android through an independent implementation.
 
-**Status** — The headless C++17 core runs a seeded automatic show with seven selectors, four detail levels, two burst generations, companions, embers, flashes and persistent trails. The optional desktop player renders the show in a resizable OpenGL window.
+**Status** — The headless C++17 core runs a seeded automatic show with seven selectors, four detail levels, two burst generations, companions, embers, flashes and persistent trails. The browser and desktop players share the same simulation, renderer and shaders.
+
+## Run the browser demo
+
+Activate an [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) environment with CMake and Node.js available. The tested build used Emscripten 4.0.20. From the repository root run
+
+```sh
+emcmake cmake -S . -B ../web-build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build ../web-build --target web_player --parallel
+python3 -m http.server 8000 --bind 127.0.0.1 --directory ../web-build
+```
+
+Open [the local show](http://127.0.0.1:8000/OpenFireFlower/) in a WebAssembly and WebGL 2 browser. The first launch takes up to three seconds. Move the pointer, tap the sky or press Tab to reveal the controls. The desktop shortcuts below also work when the sky has focus. Press F or use the fullscreen button where supported. Press Esc to leave fullscreen.
+
+The entire static site is in `../web-build/OpenFireFlower/`. Keep `index.html`, `host.js`, `player.js` and `player.wasm` together. All paths are relative. Serve the Wasm file as `application/wasm` over HTTP or HTTPS. The build does not publish anything. No SDL, CDN or application server is needed for browser playback.
+
+For the optional browser smoke test install Python Playwright and Chromium with `python3 -m pip install playwright` and `python3 -m playwright install chromium`. Run `python3 tests/web_smoke.py ../web-build`. This test starts its own loopback server and uses Chromium software rendering. Playwright is a test dependency only. See the [Emscripten license](https://github.com/emscripten-core/emscripten/blob/4.0.20/LICENSE) for the toolchain and runtime terms.
 
 ## Run the desktop player
 
@@ -74,7 +90,7 @@ The goal is to retain the timing, depth, variety and changing brightness that ma
 3. Run a deterministic test and inspect the moving result. Compare timing, silhouettes and brightness distributions. Record differences before tuning.
 4. Update the task list with the evidence. Keep the same reference scenes on every platform.
 
-The proposed baseline is a C++17 core with a batched renderer, compiled to WebAssembly for the web and native code elsewhere. See [the plan](docs/TASKS.md) for the platform boundaries and dependency budget.
+The shared implementation uses a C++17 core with a batched renderer, compiled to WebAssembly for the web and native code elsewhere. See [the plan](docs/TASKS.md) for the platform boundaries and dependency budget.
 
 ## Credit and provenance
 

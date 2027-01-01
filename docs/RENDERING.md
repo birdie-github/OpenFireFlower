@@ -62,11 +62,11 @@ The optional player uses [SDL3](https://github.com/libsdl-org/SDL/blob/main/LICE
 | --- | --- | --- |
 | Desktop | OpenGL 3.3 core, GLSL 330 core, double buffering | Rendered on Linux Mesa llvmpipe 25.0.7 with SDL 3.2.10 offscreen, including Mesa restricted to 3.3 |
 | Android target | OpenGL ES 3.0, GLSL ES 300 with highp float and int declarations | Shared shader bodies compiled and linked in a Mesa ES 3.0 probe. Device and host untested |
-| Browser target | WebGL 2, GLSL ES 300 with the same precision declarations | API requirements reviewed. Browser execution pending T07 |
+| Browser target | WebGL 2, GLSL ES 300 with the same precision declarations | Tested with Emscripten 4.0.20 and headless Chrome 151 using SwiftShader |
 
 All three baselines include vertex arrays, instanced arrays with divisors, integer attributes, vertex IDs, fragment derivatives and additive blending. No optional extension or floating-point color attachment is required. See [WebGL 2 instancing](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/vertexAttribDivisor) and [OpenGL attribute divisors](https://docs.gl/gl3/glVertexAttribDivisor). WebGL 1 and ES 2 are outside this build.
 
-The player owns one context. It checks the version and profile and resolves GL functions with [SDL_GL_GetProcAddress](https://wiki.libsdl.org/SDL3/SDL_GL_GetProcAddress) after making the context current. A future host replacing the context must reload its entry points. Each nonempty frame streams one 64-byte record per visible particle and issues one instanced triangle draw. The vertex shader collapses unused layers. The fragment shader evaluates the procedural masks. The tested back buffer reported sRGB encoding with automatic sRGB conversion disabled. The player uses unity gain and ONE/ONE blending. Only the smoke test reads pixels back.
+The desktop player owns one context. It checks the version and profile and resolves GL functions with [SDL_GL_GetProcAddress](https://wiki.libsdl.org/SDL3/SDL_GL_GetProcAddress) after making the context current. A future host replacing the context must reload its entry points. Each nonempty frame streams one 64-byte record per visible particle and issues one instanced triangle draw. The vertex shader collapses unused layers. The fragment shader evaluates the procedural masks. The tested back buffer reported sRGB encoding with automatic sRGB conversion disabled. The player uses unity gain and ONE/ONE blending. Only the smoke test reads pixels back.
 
 For software verification on Linux with Mesa and the SDL offscreen driver run
 
@@ -75,3 +75,5 @@ SDL_VIDEO_DRIVER=offscreen EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 ../d
 ```
 
 The test compares nonblack RGB checksums within the same run for all seven scenes. It exercises the input handler with synthetic events, resizes to portrait and submits batches of 1, 1,000 and 38,000 instances. This does not measure hardware performance or verify window manager behavior.
+
+The web host uses the same renderer with GLES entry points supplied by Emscripten. It sizes the drawing buffer in device pixels, suspends animation callbacks while hidden and resets the frame clock on resume. Context loss discards graphics resources while preserving the simulation. Restoration recreates the shader program, vertex array and instance buffer. The browser smoke test checks changing nonblack pixel hashes before and after forced context loss, a lifecycle freeze and resume, simulated visibility changes, touch and keyboard events, fullscreen, portrait resize and the WebGL-disabled fallback.

@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — T06 complete. T07 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T07 complete. T08 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -42,7 +42,9 @@ Create only directories needed for current work. Do not make desktop development
 - [x] **T06 — First interactive build.** Verify the context and extension requirements of the proposed backends. Record the smallest viable native dependency and GL function-loading strategy. Render the T01–T05 scenes in one desktop development window using instanced additive layers. Confirm draw calls stay bounded as particle count grows. Include resize, close, camera hold, pause and deterministic replay.
 
   Evidence — [Desktop build](../README.md#run-the-desktop-player), `ctest --test-dir ../desktop --output-on-failure` and `../desktop/openfireflower --smoke` passed in Release and ASan/UBSan builds with leak detection disabled. Seven scenes replayed identically. One draw through 38,000 instances. [SDL3 offscreen and Mesa checks](RENDERING.md#desktop-development-build) only. Visible desktop, hardware and browser testing remain open.
-- [ ] **T07 — Browser demo.** Build the same core and renderer with Emscripten for WebGL 2. Produce a static, self-contained directory with relative assets suitable for a GitHub Pages project subpath. Document local HTTP serving. Verify motion in a real browser, high-DPI resize, touch and keyboard controls, user-initiated fullscreen, background suspension, context restoration and a clear unsupported-device message. No CDN or server-side logic. Publish only when authorized.
+- [x] **T07 — Browser demo.** Build the same core and renderer with Emscripten for WebGL 2. Produce a static, self-contained directory with relative assets suitable for a GitHub Pages project subpath. Document local HTTP serving. Verify motion in a real browser, high-DPI resize, touch and keyboard controls, user-initiated fullscreen, background suspension, context restoration and a clear unsupported-device message. No CDN or server-side logic. Publish only when authorized.
+
+  Evidence — [Web build](../README.md#run-the-browser-demo) and `python3 tests/web_smoke.py ../web-build` with a Chrome 151 headless shell supplied via `--chrome` passed on SwiftShader. Verified the project subpath, motion, 2× resize, keyboard, emulated touch, fullscreen, lifecycle freeze/resume, synthetic visibility changes, WebGL restoration and fallback. Native CTest and desktop smoke passed. Physical mobile devices and actual tab switching remain untested. Unpublished.
 - [ ] **T08 — Calibrate the picture.** Compare seeded desktop and browser scenes across 4:3, widescreen and portrait. Implement and isolate the lens ghost pass. Check exposure, flash timing, trails and glitter, including the Low detail suppression of ghosts. Record novel render captures and measurements where appropriate. Track unresolved differences from native reference observations separately. Update the README with verified demo instructions.
 
 ## Native applications

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>OpenFireFlower</title>
+<style>
+:root { color-scheme:dark; font:15px system-ui,sans-serif; background:black; color:#fff }
+body { margin:0 }
+#sky { position:fixed; inset:0; width:100%; height:100%; touch-action:manipulation }
+#status { position:fixed; inset:0; margin:auto; width:min(85%,26rem); height:fit-content;
+          text-align:center; line-height:1.6; color:#ffe2b3 }
+header, nav { position:fixed; display:flex; align-items:center; transition:opacity .3s }
+header { top:max(22px,env(safe-area-inset-top)); left:max(22px,env(safe-area-inset-left));
+         gap:10px; letter-spacing:.03em; font-weight:600; pointer-events:none }
+small { font-weight:400; color:#b9b9bf; letter-spacing:0 }
+nav { bottom:max(20px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+      padding:5px; background:#17171cec; border:1px solid #ffffff30; border-radius:28px;
+      max-width:95vw; box-sizing:border-box }
+button,select { font:inherit; color:inherit; background:transparent; border:none;
+                border-radius:24px; height:44px; cursor:pointer; touch-action:manipulation }
+button { width:44px; flex:none; display:grid; place-items:center }
+button:hover,select:hover { background:#343439 }
+button:focus-visible,select:focus-visible { outline:2px solid #ffc580 }
+#play,button[aria-pressed=true] { color:#251704; background:#ffcd86 }
+select { padding:0 8px; min-width:0; margin:0 4px; font-size:14px }
+option { background:#202024 }
+svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7;
+      stroke-linecap:round; stroke-linejoin:round }
+header svg { color:#ffcd86; width:30px; height:30px }
+[hidden] { display:none }
+.quiet header,.quiet nav { opacity:0; pointer-events:none }
+.quiet #sky { cursor:none }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="Animated fireworks. Tap to show controls."></canvas>
+<header>
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v8m0 12v8M2 16h8m12 0h8M6 6l6 6m8 8 6 6M6 26l6-6m8-8 6-6M12 6l1 2m6 16 1 2M6 20l2-1m16-6 2-1M6 12l2 1m16 6 2 1M12 26l1-2m6-16 1-2"/></svg>
+  <div>OpenFireFlower<br><small>After magna’s FireFlower</small></div>
+</header>
+<div role="status" id="status">Preparing fireworks…</div>
+<nav hidden aria-label="Show controls">
+  <button id="play" aria-label="Pause" title="Pause (Space)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+  <select aria-label="Scene" id="scene">
+    <option>Auto show</option><option>Sphere</option><option>Ring</option><option>Band</option>
+    <option>Carriers</option><option>Glitter</option><option>Comet</option>
+  </select>
+  <button id="replay" title="Replay (R)" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+  <button id="camera" title="Hold camera (C)" aria-label="Hold camera" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  <button id="full" title="Fullscreen (F)" aria-label="Fullscreen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</nav>
+<noscript>Enable JavaScript to play OpenFireFlower.</noscript>
+<script src="./player.js"></script>
+<script src="./host.js"></script>
+</body>
+</html>

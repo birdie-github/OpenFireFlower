@@ -1,9 +1,13 @@
 #include "renderer.h"
 #include "render/shaders.h"
 
+#ifdef __EMSCRIPTEN__
+#include <GLES3/gl3.h>
+#else
 #define GL_GLEXT_PROTOTYPES
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
+#endif
 
 #include <iostream>
 #include <stdexcept>
@@ -13,6 +17,11 @@ using namespace fireflower::render;
 
 namespace {
 
+#ifdef __EMSCRIPTEN__
+constexpr char preamble[] = "#version 300 es\nprecision highp float;\nprecision highp int;\n";
+#define ENTRY(name) decltype(&gl##name) name = &gl##name
+#else
+constexpr char preamble[] = "#version 330 core\n";
 template<class T>
 T load(const char* name)
 {
@@ -24,6 +33,7 @@ T load(const char* name)
 
 // Loaded once per current context. SDL supplies the GL declarations and ABI.
 #define ENTRY(name) decltype(&gl##name) name = load<decltype(&gl##name)>("gl" #name)
+#endif
 struct Functions {
     ENTRY(GetFramebufferAttachmentParameteriv); ENTRY(GetString); ENTRY(GetIntegerv); ENTRY(GetError);
     ENTRY(CreateShader); ENTRY(ShaderSource); ENTRY(CompileShader);
@@ -51,7 +61,7 @@ void attach(GLuint program, GLenum type, const char* source)
 {
     auto& gl = api();
     const GLuint shader = gl.CreateShader(type);
-    const char* parts[] = {"#version 330 core\n", source};
+    const char* parts[] = {preamble, source};
     gl.ShaderSource(shader, 2, parts, nullptr);
     gl.CompileShader(shader);
     GLint compiled = 0;
@@ -71,6 +81,7 @@ void attach(GLuint program, GLenum type, const char* source)
 Renderer::Renderer()
 {
     auto& gl = api();
+#ifndef __EMSCRIPTEN__
     GLint major = 0, minor = 0, profile = 0;
     gl.GetIntegerv(GL_MAJOR_VERSION, &major);
     gl.GetIntegerv(GL_MINOR_VERSION, &minor);
@@ -84,6 +95,7 @@ Renderer::Renderer()
     gl.Disable(GL_FRAMEBUFFER_SRGB);
     std::cout << "Back buffer " << (encoding == GL_SRGB ? "sRGB" : "linear")
               << ", sRGB conversion disabled\n";
+#endif
     program_ = gl.CreateProgram();
     try {
         attach(program_, GL_VERTEX_SHADER, vertex_shader);
