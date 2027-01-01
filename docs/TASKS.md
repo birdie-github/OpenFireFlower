@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — T08 complete. T09 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T09 complete. T10 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -53,7 +53,9 @@ Create only directories needed for current work. Do not make desktop development
 
 These tasks can proceed independently after T06. Deliver ordinary standalone applications first. OS screensaver registration, store distribution, live wallpaper and installers are separate decisions.
 
-- [ ] **T09 — Linux.** Produce a release build with a documented dependency list and relocatable bundle or package. Test windowed and fullscreen on X11 and Wayland where available, including focus changes, display scaling and clean exit. Record remaining gaps and inspect dynamic dependencies.
+- [x] **T09 — Linux.** Produce a release build with a documented dependency list and relocatable bundle or package. Test windowed and fullscreen on X11 and Wayland where available, including focus changes, display scaling and clean exit. Record remaining gaps and inspect dynamic dependencies.
+
+  Evidence — [Linux Release archive](LINUX.md) built with GCC 14.2 and `cpack -G TGZ`. Verified SHA-256, relocation, `readelf -d` (no RPATH/RUNPATH) and `ldd` with system runtime dependencies available. Extracted binary passed `--smoke` on Xvfb/JWM with Mesa llvmpipe at 96 and 144 DPI (1× and 1.5×). Tested fullscreen startup, F/F11, window size restoration, focus changes, minimize/restore and clean Alt+F4 and Esc exits. Six CTests passed in Release and ASan/UBSan builds with leak detection disabled. Wayland unavailable (no compositor and Unix sockets blocked). Physical GPU and mixed-monitor scaling untested.
 - [ ] **T10 — Windows.** Build an x64 release and portable ZIP. Check the runtime DLL set on a clean system, DPI changes, graphics initialization errors, fullscreen and exit without installation.
 - [ ] **T11 — macOS.** Build an application bundle and verify the selected graphics context and shader version on macOS. Exercise Retina backing size, native fullscreen, suspend and quit. Document tested architectures and signing or notarization status. Keep distribution credentials outside the repository.
 - [ ] **T12 — Android.** Use the NDK with a minimal Gradle host. Produce an installable test APK for arm64. Verify touch controls, rotation, surface recreation, pause/resume, back navigation and sustained frame pacing on a device or emulator. Record which was used. No unnecessary permissions. Keep signing keys private.

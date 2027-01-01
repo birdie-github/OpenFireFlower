@@ -32,7 +32,7 @@ cmake --build ../desktop --parallel
 ../desktop/openfireflower
 ```
 
-The show starts automatically at Medium detail. Allow up to three seconds for the first launch. Pass an unsigned 32-bit seed as the sole argument to change the sequence. The default is 2027.
+The show starts automatically at Medium detail. Allow up to three seconds for the first launch. Pass an unsigned 32-bit seed to change the sequence. The default is 2027.
 
 | Key | Action |
 | --- | --- |
@@ -44,9 +44,20 @@ The show starts automatically at Medium detail. Allow up to three seconds for th
 | 0 | Automatic show |
 | 1, 2, 3 | Vertical shell with sphere, ring or narrow band |
 | 4, 5, 6 | Carriers with companion, long glitter or comet |
+| F or F11 | Toggle desktop fullscreen |
 | Esc | Exit |
 
 Run `../desktop/openfireflower --smoke` to check rendering and replay in a temporary window. See the [backend notes](docs/RENDERING.md#desktop-development-build) for requirements and test coverage.
+
+### Linux release archive
+
+With the Release build above, run
+
+```sh
+(cd ../desktop && cpack -G TGZ)
+```
+
+This produces a relocatable `OpenFireFlower-Linux-<architecture>.tar.gz` and SHA-256 checksum. Extract it anywhere and run `bin/openfireflower --fullscreen` or omit the flag for a window. The package uses the system SDL3 runtime. See [Linux dependencies and verification](docs/LINUX.md).
 
 ## Build and test
 

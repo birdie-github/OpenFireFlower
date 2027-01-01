@@ -19,7 +19,7 @@ void require(bool ok, const char* message)
         throw std::runtime_error(message);
 }
 
-bool handle(Playback& player, const SDL_Event& event)
+bool handle(SDL_Window* window, Playback& player, const SDL_Event& event)
 {
     if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
         return false;
@@ -28,6 +28,11 @@ bool handle(Playback& player, const SDL_Event& event)
     const auto key = event.key.key;
     if (key == SDLK_ESCAPE)
         return false;
+    if (key == SDLK_F || key == SDLK_F11) {
+        const bool fullscreen = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
+        if (!SDL_SetWindowFullscreen(window, !fullscreen))
+            std::cerr << "Fullscreen switch failed: " << SDL_GetError() << '\n';
+    }
     if (key == SDLK_SPACE)
         player.paused = !player.paused;
     if (key == SDLK_C)
@@ -50,7 +55,7 @@ void smoke(SDL_Window* window, Renderer& renderer, Playback& player)
         SDL_Event event{};
         event.type = SDL_EVENT_KEY_DOWN;
         event.key.key = code;
-        handle(player, event);
+        handle(window, player, event);
     };
     auto sample = [&](int scene) {
         for (int i = 0; i < (scene == 6 ? 100 : scene ? 190 : 300); ++i)
@@ -116,11 +121,13 @@ void smoke(SDL_Window* window, Renderer& renderer, Playback& player)
     }
     SDL_Event close{};
     close.type = SDL_EVENT_WINDOW_CLOSE_REQUESTED;
-    require(!handle(player, close), "Close failed");
+    require(!handle(window, player, close), "Close failed");
 }
 
 void run(SDL_Window* window, bool test, std::uint32_t seed)
 {
+    std::cout << SDL_GetCurrentVideoDriver() << " display scale "
+              << SDL_GetWindowDisplayScale(window) << std::endl;
     Renderer renderer;
     Playback player(seed);
     if (test) {
@@ -133,7 +140,7 @@ void run(SDL_Window* window, bool test, std::uint32_t seed)
     for (;;) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
-            if (!handle(player, event))
+            if (!handle(window, player, event))
                 return;
             if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_WINDOW_RESTORED ||
                 event.type == SDL_EVENT_WINDOW_SHOWN)
@@ -144,7 +151,7 @@ void run(SDL_Window* window, bool test, std::uint32_t seed)
             throw std::runtime_error(SDL_GetError());
         const auto flags = SDL_GetWindowFlags(window);
         if (w <= 0 || h <= 0 || (flags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) {
-            if (SDL_WaitEvent(&event) && !handle(player, event))
+            if (SDL_WaitEvent(&event) && !handle(window, player, event))
                 return;
             last = SDL_GetTicksNS();
             continue;
@@ -157,7 +164,7 @@ void run(SDL_Window* window, bool test, std::uint32_t seed)
         if (!SDL_GL_SwapWindow(window))
             throw std::runtime_error(SDL_GetError());
         if (player.paused) {
-            if (SDL_WaitEvent(&event) && !handle(player, event))
+            if (SDL_WaitEvent(&event) && !handle(window, player, event))
                 return;
             last = SDL_GetTicksNS();
         } else if (!vsync) {
@@ -172,14 +179,21 @@ int main(int argc, char** argv)
 {
     const bool test = argc == 2 && std::string_view(argv[1]) == "--smoke";
     std::uint32_t seed = 2027;
-    if (!test && argc > 1) {
-        const std::string_view value(argv[1]);
+    bool fullscreen = false;
+    bool have_seed = false;
+    for (int i = 1; !test && i < argc; ++i) {
+        const std::string_view value(argv[i]);
+        if (value == "--fullscreen" && !fullscreen) {
+            fullscreen = true;
+            continue;
+        }
         const auto end = value.data() + value.size();
         auto parsed = std::from_chars(value.data(), end, seed);
-        if (argc != 2 || parsed.ec != std::errc{} || parsed.ptr != end) {
-            std::cerr << "Usage: openfireflower [unsigned-seed | --smoke]\n";
+        if (have_seed || parsed.ec != std::errc{} || parsed.ptr != end) {
+            std::cerr << "Usage: openfireflower [--fullscreen] [unsigned-seed] or openfireflower --smoke\n";
             return 1;
         }
+        have_seed = true;
     }
     SDL_Window* window = nullptr;
     SDL_GLContext context = nullptr;
@@ -194,6 +208,8 @@ int main(int argc, char** argv)
         window = SDL_CreateWindow("OpenFireFlower", 960, 720,
             SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
         if (!window || !(context = SDL_GL_CreateContext(window)))
+            throw std::runtime_error(SDL_GetError());
+        if (fullscreen && !SDL_SetWindowFullscreen(window, true))
             throw std::runtime_error(SDL_GetError());
         run(window, test, seed);
     } catch (const std::exception& error) {
