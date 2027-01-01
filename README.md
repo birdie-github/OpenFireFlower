@@ -4,6 +4,8 @@ A project to bring **magna’s FireFlower** to the web and to Linux, Windows, ma
 
 **Status** — The headless C++17 core runs a seeded automatic show with seven selectors, four detail levels, two burst generations, companions, embers, flashes and persistent trails. The browser and desktop players share the same simulation, renderer and shaders.
 
+[View a captured frame and the desktop/browser comparison](docs/CALIBRATION.md). The demo instructions below were verified locally with Mesa and Chrome 151.
+
 ## Run the browser demo
 
 Activate an [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) environment with CMake and Node.js available. The tested build used Emscripten 4.0.20. From the repository root run
@@ -36,6 +38,8 @@ The show starts automatically at Medium detail. Allow up to three seconds for th
 | --- | --- |
 | Space | Pause or resume |
 | C | Hold or release the camera while physics continues |
+| G | Toggle lens ghosts without restarting the scene |
+| L | Switch between Medium and Low and restart the scene. Low always suppresses ghosts |
 | R | Restart the current scene with the same seed and reset the camera |
 | 0 | Automatic show |
 | 1, 2, 3 | Vertical shell with sphere, ring or narrow band |

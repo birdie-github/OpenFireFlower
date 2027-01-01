@@ -109,6 +109,12 @@ void clipping()
     check(lights.size() == 1 && near(lights.front().x, 0.5), "Survivor interpolation");
     p.position = {5,0,-10};
     check(draw(p).layers == 4, "Visible halo outside frame");
+    check(!ghost_source(front, draw(p)), "Outside halo produced ghosts");
+    p.position.x = 4;
+    check(!ghost_source(front, draw(p)), "Border halo produced ghosts");
+    p.position.x = 0;
+    check(ghost_source(front, draw(p)), "Centered halo omitted");
+    p.position.x = 5;
     p.kind = Kind::star;
     p.velocity = {10,0,0};
     p.age = 30;
@@ -134,6 +140,7 @@ void light()
     prepare(front, Detail::medium, {flash, star}, lights);
     check(lights.size() == 2 && lights[0].layers == 3 && near(lights[0].red, 0.1875)
           && near(lights[0].radius, 0.5*49*lights[1].radius), "Flash contraction");
+    check(ghost_source(front, lights[0]) && !ghost_source(front, lights[1]), "Ghost eligibility");
     for (Layer layer : {Layer::streak, Layer::core, Layer::highlight})
         check(corner(lights[0], layer, 0).mask == Mask::soft &&
               corner(lights[1], layer, 0).mask == Mask::spark, "Mask isolation");

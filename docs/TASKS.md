@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — T07 complete. T08 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T08 complete. T09 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -45,7 +45,9 @@ Create only directories needed for current work. Do not make desktop development
 - [x] **T07 — Browser demo.** Build the same core and renderer with Emscripten for WebGL 2. Produce a static, self-contained directory with relative assets suitable for a GitHub Pages project subpath. Document local HTTP serving. Verify motion in a real browser, high-DPI resize, touch and keyboard controls, user-initiated fullscreen, background suspension, context restoration and a clear unsupported-device message. No CDN or server-side logic. Publish only when authorized.
 
   Evidence — [Web build](../README.md#run-the-browser-demo) and `python3 tests/web_smoke.py ../web-build` with a Chrome 151 headless shell supplied via `--chrome` passed on SwiftShader. Verified the project subpath, motion, 2× resize, keyboard, emulated touch, fullscreen, lifecycle freeze/resume, synthetic visibility changes, WebGL restoration and fallback. Native CTest and desktop smoke passed. Physical mobile devices and actual tab switching remain untested. Unpublished.
-- [ ] **T08 — Calibrate the picture.** Compare seeded desktop and browser scenes across 4:3, widescreen and portrait. Implement and isolate the lens ghost pass. Check exposure, flash timing, trails and glitter, including the Low detail suppression of ghosts. Record novel render captures and measurements where appropriate. Track unresolved differences from native reference observations separately. Update the README with verified demo instructions.
+- [x] **T08 — Calibrate the picture.** Compare seeded desktop and browser scenes across 4:3, widescreen and portrait. Implement and isolate the lens ghost pass. Check exposure, flash timing, trails and glitter, including the Low detail suppression of ghosts. Record novel render captures and measurements where appropriate. Track unresolved differences from native reference observations separately. Update the README with verified demo instructions.
+
+  Evidence — [54 paired captures and reproduction commands](CALIBRATION.md) from SDL offscreen and Chrome 151. Verified Medium ghost isolation, Low suppression and flash cutoff across three aspect ratios. Native CTest, desktop and browser smoke tests passed. Hardware display and original Windows playback comparisons remain open.
 
 ## Native applications
 

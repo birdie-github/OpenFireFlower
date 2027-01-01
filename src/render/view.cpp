@@ -111,6 +111,15 @@ void prepare(const View& view, Detail detail, const std::vector<Particle>& parti
     }
 }
 
+bool ghost_source(const View& view, const Instance& light)
+{
+    // Halos and flashes only. Unlike sprites, the center must be inside.
+    return (light.halo_radius > 0 || light.mask == Mask::soft) &&
+           light.depth >= 1 && light.depth <= 400 &&
+           std::abs(light.x) < view.half_width*light.depth &&
+           std::abs(light.y) < view.half_height*light.depth;
+}
+
 Vertex corner(const Instance& light, Layer layer, unsigned index)
 {
     // Strip coordinates along the tip and perpendicular axes.

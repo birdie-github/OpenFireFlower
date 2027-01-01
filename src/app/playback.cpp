@@ -5,6 +5,12 @@
 
 namespace fireflower {
 
+void Playback::toggle_low()
+{
+    detail_ = detail_ == Detail::low ? Detail::medium : Detail::low;
+    restart(scene_);
+}
+
 void Playback::restart(int scene)
 {
     scene_ = scene;
@@ -14,7 +20,7 @@ void Playback::restart(int scene)
     show_.reset();
     fixture_.reset();
     if (scene == 0)
-        show_.emplace(seed_);
+        show_.emplace(seed_, detail_);
     else {
         fixture_.emplace(seed_);
         launch();
@@ -24,6 +30,7 @@ void Playback::restart(int scene)
 void Playback::launch()
 {
     Recipe r;
+    r.density = settings(detail_).density;
     r.primary_color = {0.3, 0.65, 1};
     r.fixed_shape = Band{};
     if (scene_ == 2)
@@ -72,7 +79,7 @@ render::View Playback::frame(double aspect, std::vector<render::Instance>& light
 {
     const auto view = render::orbit(double(camera_)/ticks_per_second, aspect);
     const Simulation& sim = show_ ? show_->simulation() : *fixture_;
-    render::prepare(view, Detail::medium, sim.particles(), lights, fraction_);
+    render::prepare(view, detail_, sim.particles(), lights, fraction_);
     return view;
 }
 

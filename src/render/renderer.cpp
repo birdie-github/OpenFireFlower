@@ -147,7 +147,8 @@ Renderer::~Renderer()
     gl.DeleteProgram(program_);
 }
 
-int Renderer::draw(const View& view, const std::vector<Instance>& lights, int width, int height)
+int Renderer::draw(const View& view, const std::vector<Instance>& lights, int width, int height,
+                   fireflower::Detail detail, bool ghosts)
 {
     auto& gl = api();
     gl.Viewport(0, 0, width, height);
@@ -157,17 +158,35 @@ int Renderer::draw(const View& view, const std::vector<Instance>& lights, int wi
     gl.Uniform2f(extent_, float(view.half_width), float(view.half_height));
     gl.BufferData(GL_ARRAY_BUFFER, lights.size()*sizeof(Instance), lights.data(), GL_STREAM_DRAW);
     gl.DrawArraysInstanced(GL_TRIANGLES, 0, 24, GLsizei(lights.size()));
-    return 1;
+    if (!ghosts || detail == fireflower::Detail::low)
+        return 1;
+    sources_.clear();
+    for (const auto& light : lights)
+        if (ghost_source(view, light))
+            sources_.push_back(light);
+    if (sources_.empty())
+        return 1;
+
+    // One instance per source, ten screen-space quads after the four light layers.
+    gl.BufferData(GL_ARRAY_BUFFER, sources_.size()*sizeof(Instance), sources_.data(), GL_STREAM_DRAW);
+    gl.DrawArraysInstanced(GL_TRIANGLES, 24, 60, GLsizei(sources_.size()));
+    return 2;
 }
 
-// Test-only readback before swap. Ignore alpha and reject a completely black frame.
-std::uint64_t Renderer::checksum(int width, int height) const
+// Test-only readback before swap.
+std::vector<unsigned char> Renderer::read_pixels(int width, int height) const
 {
     auto& gl = api();
     std::vector<unsigned char> pixels(std::size_t(width)*height*4);
     gl.ReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
     if (gl.GetError() != GL_NO_ERROR)
-        throw std::runtime_error("OpenGL smoke test error");
+        throw std::runtime_error("OpenGL readback error");
+    return pixels;
+}
+
+std::uint64_t Renderer::checksum(int width, int height) const
+{
+    const auto pixels = read_pixels(width, height);
     std::uint64_t sum = 0;
     for (std::size_t i = 0; i < pixels.size(); ++i)
         if (i%4 != 3)

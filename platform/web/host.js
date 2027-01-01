@@ -18,7 +18,7 @@
         return;
     }
 
-    let paused = false, held = false, lost = false;
+    let ghosts = true, paused = false, held = false, lost = false;
     let previous = null, request = 0, timer;
     function reveal() {
         document.body.classList.remove('quiet');
@@ -47,7 +47,7 @@
         if (canvas.height !== height) canvas.height = height;
         const seconds = previous === null || paused ? 0 : (now - previous) / 1000;
         previous = now;
-        player._frame(seconds, width, height, held);
+        player._frame(seconds, width, height, held, ghosts);
         if (!paused) schedule();
     }
 
@@ -117,6 +117,8 @@
         switch (event.key.toLowerCase()) {
         case ' ': pause(!paused); break;
         case 'c': hold(!held); break;
+        case 'g': ghosts = !ghosts; schedule(); break;
+        case 'l': player._toggle_low(); hold(false); pause(false); break;
         case 'r': restart(); break;
         case 'f': if (!full.hidden) full.click(); break;
         default:

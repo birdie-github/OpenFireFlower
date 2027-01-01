@@ -13,12 +13,16 @@ public:
     int scene() const { return scene_; }
     std::uint64_t elapsed() const { return ticks_; }
     std::uint64_t dropped() const { return dropped_; }
+    void toggle_low();
+    Detail detail() const { return detail_; }
+    bool ghosts = true;
     bool paused = false;
     bool hold = false;
 
 private:
     void launch();
     std::uint32_t seed_;
+    Detail detail_ = Detail::medium;
     int scene_ = 0;
     std::optional<Show> show_;
     std::optional<Simulation> fixture_;

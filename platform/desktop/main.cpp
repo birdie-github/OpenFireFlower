@@ -32,6 +32,10 @@ bool handle(Playback& player, const SDL_Event& event)
         player.paused = !player.paused;
     if (key == SDLK_C)
         player.hold = !player.hold;
+    if (key == SDLK_G)
+        player.ghosts = !player.ghosts;
+    if (key == SDLK_L)
+        player.toggle_low();
     if (key == SDLK_R)
         player.restart(player.scene());
     if (key >= SDLK_0 && key <= SDLK_6)
@@ -54,7 +58,7 @@ void smoke(SDL_Window* window, Renderer& renderer, Playback& player)
         int w, h;
         require(SDL_GetWindowSizeInPixels(window, &w, &h) && w > 0 && h > 0, "Invalid dimensions");
         auto view = player.frame(double(w)/h, lights);
-        require(renderer.draw(view, lights, w, h) == 1, "Empty scene");
+        require(renderer.draw(view, lights, w, h, player.detail(), player.ghosts) > 0, "Empty scene");
         auto hash = renderer.checksum(w, h);
         require(hash != 0, "Black scene");
         SDL_GL_SwapWindow(window);
@@ -66,6 +70,25 @@ void smoke(SDL_Window* window, Renderer& renderer, Playback& player)
         key(SDLK_R);
         require(sample(scene) == hash, "Replay mismatch");
         std::cout << "Scene " << scene << " visible " << lights.size() << " checksum " << hash << '\n';
+    }
+    key(SDLK_1);
+    for (int i = 0; i < 150; ++i)
+        player.advance(1.0/60);
+    {
+        int w, h;
+        require(SDL_GetWindowSizeInPixels(window, &w, &h), "No drawable");
+        auto view = player.frame(double(w)/h, lights);
+        require(renderer.draw(view, lights, w, h, player.detail(), player.ghosts) == 2, "Missing ghosts");
+        const auto with = renderer.checksum(w, h);
+        key(SDLK_G);
+        require(renderer.draw(view, lights, w, h, player.detail(), player.ghosts) == 1, "Ghost toggle");
+        const auto without = renderer.checksum(w, h);
+        require(with != without, "Ghost pass invisible");
+        key(SDLK_G);
+        key(SDLK_L);
+        require(renderer.draw(view, lights, w, h, player.detail(), player.ghosts) == 1 &&
+                renderer.checksum(w, h) == without, "Low detail ghosts");
+        key(SDLK_L);
     }
     key(SDLK_SPACE);
     const auto before = player.elapsed();
@@ -87,7 +110,7 @@ void smoke(SDL_Window* window, Renderer& renderer, Playback& player)
     for (int n : {1, 1000, Simulation::limit}) {
         const auto first = lights.front();
         lights.resize(n, first);
-        require(renderer.draw(view, lights, w, h) == 1, "Draw count changed");
+        require(renderer.draw(view, lights, w, h, player.detail(), player.ghosts) == 1, "Draw count changed");
         require(renderer.checksum(w, h) != 0, "Black batch");
         std::cout << n << " instances, one draw\n";
     }
@@ -130,7 +153,7 @@ void run(SDL_Window* window, bool test, std::uint32_t seed)
         player.advance(double(now-last)*1e-9);
         last = now;
         auto view = player.frame(double(w)/h, lights);
-        renderer.draw(view, lights, w, h);
+        renderer.draw(view, lights, w, h, player.detail(), player.ghosts);
         if (!SDL_GL_SwapWindow(window))
             throw std::runtime_error(SDL_GetError());
         if (player.paused) {

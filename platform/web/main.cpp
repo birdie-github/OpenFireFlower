@@ -45,14 +45,19 @@ EMSCRIPTEN_KEEPALIVE void restart(int scene)
     player.restart(scene);
 }
 
-EMSCRIPTEN_KEEPALIVE void frame(double seconds, int width, int height, int hold)
+EMSCRIPTEN_KEEPALIVE void toggle_low()
+{
+    player.toggle_low();
+}
+
+EMSCRIPTEN_KEEPALIVE void frame(double seconds, int width, int height, int hold, int ghosts)
 {
     if (!renderer || width <= 0 || height <= 0)
         return;
     player.hold = hold;
     player.advance(seconds);
     const auto view = player.frame(double(width)/height, lights);
-    renderer->draw(view, lights, width, height);
+    renderer->draw(view, lights, width, height, player.detail(), ghosts);
 }
 
 }
