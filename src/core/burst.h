@@ -35,6 +35,17 @@ private:
     Vec3 n_, p_, q_;
 };
 
+class GroupVelocity {
+public:
+    GroupVelocity(Sampler& rng, Vec3 axis, Band band, double boost = 0);
+    Vec3 sample(Sampler& rng) const;
+
+private:
+    Directions directions_;
+    Band band_;
+    double base_, spread_;
+};
+
 enum class Envelope { ordinary, pulse };
 Vec3 color(Vec3 from, Vec3 to, double fraction, Envelope envelope);
 

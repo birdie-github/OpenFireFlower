@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — T02 complete. T03 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T03 complete. T04 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -27,7 +27,9 @@ Create only directories needed for current work. Do not make desktop development
 - [x] **T02 — One burst.** Add an explicit seed and replayable sampler, sphere, ring and angular band about any axis. Connect the T01 event to one terminal group. Test distribution, zero velocity, color curves and full drain.
 
   Evidence (Linux, GCC 14.2) — `cmake --build ../build` and `ctest --test-dir ../build --output-on-failure` passed both tests, also under ASan/UBSan with leak detection disabled as in T01. Checked 10,000 directions per shape and axis, seeded replay, color fixtures and a 200-star ring through expiry. Headless only.
-- [ ] **T03 — Generations and trails.** Add carriers, companions, short ember clouds, distinct burst flashes, staggered child fuses and persistent motes. Cover within-tick event spacing, drift, aging and simultaneous birth/death. Exercise tiny capacity and a 38,000-particle load without unbounded pending events.
+- [x] **T03 — Generations and trails.** Add carriers, companions, short ember clouds, distinct burst flashes, staggered child fuses and persistent motes. Cover within-tick event spacing, drift, aging and simultaneous birth/death. Exercise tiny capacity and a 38,000-particle load without unbounded pending events.
+
+  Evidence (Linux, GCC 14.2) — `cmake --build ../build -j4` and `ctest --test-dir ../build --output-on-failure` passed all three tests, also with T01 warning and sanitizer flags and leak detection disabled. Verified staggered and simultaneous deaths, zero-child flashes, fractional deposits, drift, aging and drain at capacities 0, 3 and 38,000. The stress fixture forces 150 children per carrier and drops over five million births without queuing retries. Headless tests only, no frame-rate claim.
 - [ ] **T04 — Automatic show.** Implement the [family recipes](EFFECTS.md), randomized launch phase, conditional selector overrides, forced rare comet, selector epochs, four detail settings and seed replay. Produce a headless statistics report. Check selector distributions and verify independence from presentation and dropped optional particles.
 
 ## First picture and web demo

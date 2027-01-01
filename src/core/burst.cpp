@@ -82,20 +82,29 @@ Vec3 color(Vec3 from, Vec3 to, double fraction, Envelope envelope)
     return scaled(add(scaled(from, 1-u), scaled(to, u)), gain);
 }
 
+GroupVelocity::GroupVelocity(Sampler& rng, Vec3 axis, Band band, double boost)
+    : directions_(axis), band_(band), base_(rng.uniform(1, 3) + boost),
+      spread_(rng.uniform(0, rng.uniform(0, 1) < 0.4 ? 0.1 : 1.0))
+{
+}
+
+Vec3 GroupVelocity::sample(Sampler& rng) const
+{
+    const Vec3 direction = directions_.sample(rng, band_);
+    return scaled(direction, 1.9 * rng.uniform(base_, base_ + spread_));
+}
+
 Burst::Burst(Detonation origin, Sampler& rng, Band band, int count,
              Vec3 primary, Envelope envelope)
     : primary_(primary), envelope_(envelope)
 {
     count = std::clamp(count, 0, 38000);
     stars_.reserve(count);
-    const Directions directions(origin.velocity);
-    const double base = rng.uniform(1, 3);
-    const double spread = rng.uniform(0, rng.uniform(0, 1) < 0.4 ? 0.1 : 1.0);
+    const GroupVelocity velocities(rng, origin.velocity, band);
     for (int i = 0; i < count; ++i) {
-        const Vec3 direction = directions.sample(rng, band);
-        const double speed = 1.9 * rng.uniform(base, base + spread);
+        const Vec3 velocity = velocities.sample(rng);
         const int ticks = static_cast<int>(std::ceil(rng.uniform(2, 2.5) * ticks_per_second));
-        stars_.push_back({origin.position, scaled(direction, speed), ticks});
+        stars_.push_back({origin.position, velocity, ticks});
     }
 }
 
