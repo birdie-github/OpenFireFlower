@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — T05 complete. T06 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T06 complete. T07 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -39,7 +39,9 @@ Create only directories needed for current work. Do not make desktop development
 - [x] **T05 — Camera and rendering inputs.** Implement the [view and footprint math](RENDERING.md), frustum handling, independent procedural masks and compact draw inputs. Test projection, view-parallel velocity, signed highlights, tail direction, flash contraction, color saturation and portrait framing without a display.
 
   Evidence (Linux, GCC 14.2) — `cmake --build ../release -j4` and `ctest --test-dir ../release --output-on-failure` passed all six tests, also under ASan/UBSan with leak detection disabled. Checked orbit, portrait and wide framing, clipping including offscreen tails and halos, layer geometry, signed highlights, flash contraction, mask isolation and additive saturation. CPU math only. GPU output and native appearance remain unverified.
-- [ ] **T06 — First interactive build.** Verify the context and extension requirements of the proposed backends. Record the smallest viable native dependency and GL function-loading strategy. Render the T01–T05 scenes in one desktop development window using instanced additive layers. Confirm draw calls stay bounded as particle count grows. Include resize, close, camera hold, pause and deterministic replay.
+- [x] **T06 — First interactive build.** Verify the context and extension requirements of the proposed backends. Record the smallest viable native dependency and GL function-loading strategy. Render the T01–T05 scenes in one desktop development window using instanced additive layers. Confirm draw calls stay bounded as particle count grows. Include resize, close, camera hold, pause and deterministic replay.
+
+  Evidence — [Desktop build](../README.md#run-the-desktop-player), `ctest --test-dir ../desktop --output-on-failure` and `../desktop/openfireflower --smoke` passed in Release and ASan/UBSan builds with leak detection disabled. Seven scenes replayed identically. One draw through 38,000 instances. [SDL3 offscreen and Mesa checks](RENDERING.md#desktop-development-build) only. Visible desktop, hardware and browser testing remain open.
 - [ ] **T07 — Browser demo.** Build the same core and renderer with Emscripten for WebGL 2. Produce a static, self-contained directory with relative assets suitable for a GitHub Pages project subpath. Document local HTTP serving. Verify motion in a real browser, high-DPI resize, touch and keyboard controls, user-initiated fullscreen, background suspension, context restoration and a clear unsupported-device message. No CDN or server-side logic. Publish only when authorized.
 - [ ] **T08 — Calibrate the picture.** Compare seeded desktop and browser scenes across 4:3, widescreen and portrait. Implement and isolate the lens ghost pass. Check exposure, flash timing, trails and glitter, including the Low detail suppression of ghosts. Record novel render captures and measurements where appropriate. Track unresolved differences from native reference observations separately. Update the README with verified demo instructions.
 

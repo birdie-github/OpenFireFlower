@@ -1,0 +1,29 @@
+#pragma once
+
+#include "render/view.h"
+
+namespace fireflower {
+
+class Playback {
+public:
+    explicit Playback(std::uint32_t seed) : seed_(seed) { restart(0); }
+    void restart(int scene);
+    void advance(double seconds);
+    render::View frame(double aspect, std::vector<render::Instance>& lights) const;
+    int scene() const { return scene_; }
+    std::uint64_t elapsed() const { return ticks_; }
+    std::uint64_t dropped() const { return dropped_; }
+    bool paused = false;
+    bool hold = false;
+
+private:
+    void launch();
+    std::uint32_t seed_;
+    int scene_ = 0;
+    std::optional<Show> show_;
+    std::optional<Simulation> fixture_;
+    std::uint64_t ticks_ = 0, camera_ = 0, dropped_ = 0;
+    double fraction_ = 0;
+};
+
+} // namespace fireflower

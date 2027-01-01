@@ -38,7 +38,7 @@ struct Vertex {
 };
 
 void prepare(const View& view, Detail detail, const std::vector<Particle>& particles,
-             std::vector<Instance>& output);
+             std::vector<Instance>& output, double interpolation = 1);
 Vertex corner(const Instance& light, Layer layer, unsigned index);
 double coverage(Mask mask, Point uv);
 Vec3 accumulate(Vec3 background, Vec3 light, double weight);

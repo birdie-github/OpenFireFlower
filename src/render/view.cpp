@@ -57,13 +57,20 @@ std::optional<Point> View::project(Vec3 p) const
 }
 
 void prepare(const View& view, Detail detail, const std::vector<Particle>& particles,
-             std::vector<Instance>& output)
+             std::vector<Instance>& output, double interpolation)
 {
     output.clear();
     output.reserve(particles.size());
     const double scale = 0.12857/std::sqrt(2.0)*settings(detail).sprite_scale;
     for (const auto& p : particles) {
-        const Vec3 center = view.transform(p.position);
+        Vec3 position = p.position;
+        if (p.age > 0 && interpolation < 1) {
+            const Vec3 a = p.previous_position;
+            position = {a.x + interpolation*(position.x-a.x),
+                        a.y + interpolation*(position.y-a.y),
+                        a.z + interpolation*(position.z-a.z)};
+        }
+        const Vec3 center = view.transform(position);
         if (!view.project(center) || p.age >= p.lifetime || p.lifetime <= 0)
             continue;
 

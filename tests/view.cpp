@@ -100,6 +100,13 @@ void clipping()
         prepare(front, Detail::low, {p}, lights);
         check(lights.empty(), "Depth clip");
     }
+    p.position = {2,0,-10};
+    p.previous_position = {0,0,-10};
+    prepare(front, Detail::medium, {p}, lights, 0.25);
+    check(lights.size() == 1 && near(lights.front().x, 2), "Newborn interpolation");
+    p.age = 1;
+    prepare(front, Detail::medium, {p}, lights, 0.25);
+    check(lights.size() == 1 && near(lights.front().x, 0.5), "Survivor interpolation");
     p.position = {5,0,-10};
     check(draw(p).layers == 4, "Visible halo outside frame");
     p.kind = Kind::star;

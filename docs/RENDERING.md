@@ -53,3 +53,25 @@ Use the [color envelopes](SPECIFICATION.md) before the radial mask. Accumulate R
 **Design.** Keep the simulation independent of graphics. Generate compact instance data from visible particles. Reuse a unit mesh or derive its corners from vertex indices. Share the basis, time and projection across a frame. Group light layers by material and submit a bounded number of instanced batches. Use a common shader body with small platform preambles if practical. An atlas is optional. Fixed state and a shared procedural mask can eliminate texture switches.
 
 Avoid per-particle driver calls, CPU readbacks, per-frame shader compilation and allocation proportional to the lifetime of the show. Preserve subpixel light smoothly. If reducing fill cost, measure a lower-resolution halo pass separately. Leave the core sharp. Never reduce emission counts based on measured FPS in comparison mode.
+
+## Desktop development build
+
+The optional player uses [SDL3](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) (zlib license) for the window, input, clock and context. It is the only added direct library dependency. Install the matching shared library at runtime or bundle it with its license and applicable notices. No graphics SDK, SDL or GL loader is needed for the default headless build.
+
+| Backend | Context and shader requirements | Verification |
+| --- | --- | --- |
+| Desktop | OpenGL 3.3 core, GLSL 330 core, double buffering | Rendered on Linux Mesa llvmpipe 25.0.7 with SDL 3.2.10 offscreen, including Mesa restricted to 3.3 |
+| Android target | OpenGL ES 3.0, GLSL ES 300 with highp float and int declarations | Shared shader bodies compiled and linked in a Mesa ES 3.0 probe. Device and host untested |
+| Browser target | WebGL 2, GLSL ES 300 with the same precision declarations | API requirements reviewed. Browser execution pending T07 |
+
+All three baselines include vertex arrays, instanced arrays with divisors, integer attributes, vertex IDs, fragment derivatives and additive blending. No optional extension or floating-point color attachment is required. See [WebGL 2 instancing](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/vertexAttribDivisor) and [OpenGL attribute divisors](https://docs.gl/gl3/glVertexAttribDivisor). WebGL 1 and ES 2 are outside this build.
+
+The player owns one context. It checks the version and profile and resolves GL functions with [SDL_GL_GetProcAddress](https://wiki.libsdl.org/SDL3/SDL_GL_GetProcAddress) after making the context current. A future host replacing the context must reload its entry points. Each nonempty frame streams one 64-byte record per visible particle and issues one instanced triangle draw. The vertex shader collapses unused layers. The fragment shader evaluates the procedural masks. The tested back buffer reported sRGB encoding with automatic sRGB conversion disabled. The player uses unity gain and ONE/ONE blending. Only the smoke test reads pixels back.
+
+For software verification on Linux with Mesa and the SDL offscreen driver run
+
+```sh
+SDL_VIDEO_DRIVER=offscreen EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 ../desktop/openfireflower --smoke
+```
+
+The test compares nonblack RGB checksums within the same run for all seven scenes. It exercises the input handler with synthetic events, resizes to portrait and submits batches of 1, 1,000 and 38,000 instances. This does not measure hardware performance or verify window manager behavior.

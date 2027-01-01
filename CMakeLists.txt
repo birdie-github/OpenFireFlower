@@ -34,3 +34,11 @@ if(BUILD_TESTING)
     target_link_libraries(view_test PRIVATE fireflower_render)
     add_test(NAME rendering_inputs COMMAND view_test)
 endif()
+
+option(OPENFIREFLOWER_DESKTOP "Build the SDL3 desktop player" OFF)
+if(OPENFIREFLOWER_DESKTOP)
+    find_package(SDL3 3.2 CONFIG REQUIRED)
+    add_executable(openfireflower platform/desktop/main.cpp platform/desktop/renderer.cpp
+                   src/app/playback.cpp)
+    target_link_libraries(openfireflower PRIVATE fireflower_render SDL3::SDL3)
+endif()

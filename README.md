@@ -2,7 +2,31 @@
 
 A project to bring **magna’s FireFlower** to the web and to Linux, Windows, macOS and Android through an independent implementation.
 
-**Status** — The headless C++17 core runs a seeded automatic show with seven selectors, four detail levels, two burst generations, companions, embers, flashes and persistent trails. Camera projection and procedural light geometry run headlessly. There is no interactive build yet.
+**Status** — The headless C++17 core runs a seeded automatic show with seven selectors, four detail levels, two burst generations, companions, embers, flashes and persistent trails. The optional desktop player renders the show in a resizable OpenGL window.
+
+## Run the desktop player
+
+Install a C++17 compiler, CMake and SDL3 development files (3.2 or newer). Use a driver supporting OpenGL 3.3 core. From the repository root run
+
+```sh
+cmake -S . -B ../desktop -DCMAKE_BUILD_TYPE=Release -DOPENFIREFLOWER_DESKTOP=ON
+cmake --build ../desktop --parallel
+../desktop/openfireflower
+```
+
+The show starts automatically at Medium detail. Allow up to three seconds for the first launch. Pass an unsigned 32-bit seed as the sole argument to change the sequence. The default is 2027.
+
+| Key | Action |
+| --- | --- |
+| Space | Pause or resume |
+| C | Hold or release the camera while physics continues |
+| R | Restart the current scene with the same seed and reset the camera |
+| 0 | Automatic show |
+| 1, 2, 3 | Vertical shell with sphere, ring or narrow band |
+| 4, 5, 6 | Carriers with companion, long glitter or comet |
+| Esc | Exit |
+
+Run `../desktop/openfireflower --smoke` to check rendering and replay in a temporary window. See the [backend notes](docs/RENDERING.md#desktop-development-build) for requirements and test coverage.
 
 ## Build and test
 
