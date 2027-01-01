@@ -110,3 +110,8 @@ if(EMSCRIPTEN)
         configure_file(platform/web/${asset} "${site}/${asset}" COPYONLY)
     endforeach()
 endif()
+
+if(ANDROID)
+    add_library(fireflower_android SHARED platform/android/player.cpp ${player_sources})
+    target_link_libraries(fireflower_android PRIVATE fireflower_render GLESv3)
+endif()

@@ -1,7 +1,7 @@
 #include "renderer.h"
 #include "render/shaders.h"
 
-#ifdef __EMSCRIPTEN__
+#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
 #include <GLES3/gl3.h>
 #else
 #define GL_GLEXT_PROTOTYPES
@@ -17,7 +17,7 @@ using namespace fireflower::render;
 
 namespace {
 
-#ifdef __EMSCRIPTEN__
+#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
 constexpr char preamble[] = "#version 300 es\nprecision highp float;\nprecision highp int;\n";
 #define ENTRY(name) decltype(&gl##name) name = &gl##name
 #else
@@ -81,7 +81,7 @@ void attach(GLuint program, GLenum type, const char* source)
 Renderer::Renderer()
 {
     auto& gl = api();
-#ifndef __EMSCRIPTEN__
+#if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     GLint major = 0, minor = 0, profile = 0;
     gl.GetIntegerv(GL_MAJOR_VERSION, &major);
     gl.GetIntegerv(GL_MINOR_VERSION, &minor);
@@ -141,6 +141,8 @@ Renderer::Renderer()
 
 Renderer::~Renderer()
 {
+    if (!program_)
+        return;
     auto& gl = api();
     gl.DeleteBuffers(1, &buffer_);
     gl.DeleteVertexArrays(1, &vao_);

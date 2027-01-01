@@ -2,7 +2,7 @@
 
 A project to bring **magna’s FireFlower** to the web and to Linux, Windows, macOS and Android through an independent implementation.
 
-**Status** — The headless C++17 core runs a seeded automatic show with seven selectors, four detail levels, two burst generations, companions, embers, flashes and persistent trails. The browser and desktop players share the same simulation, renderer and shaders.
+**Status** — The headless C++17 core runs a seeded automatic show with seven selectors, four detail levels, two burst generations, companions, embers, flashes and persistent trails. The browser, desktop and Android players share the same simulation, renderer and shaders.
 
 [View a captured frame and the desktop/browser comparison](docs/CALIBRATION.md). The demo instructions below were verified locally with Mesa and Chrome 151.
 
@@ -70,6 +70,10 @@ With the Release build above, run
 ```
 
 This produces a relocatable `OpenFireFlower-Linux-<architecture>.tar.gz` and SHA-256 checksum. Extract it anywhere and run `bin/openfireflower --fullscreen` or omit the flag for a window. The package uses the system SDL3 runtime. See [Linux dependencies and verification](docs/LINUX.md).
+
+## Android arm64
+
+See [Android build and device checks](docs/ANDROID.md) for the Gradle and NDK setup. The player requires Android 7.0 or later and OpenGL ES 3.0. Tap the sky for controls. Device testing is pending.
 
 ## Build and test
 

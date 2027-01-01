@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — T01–T09 complete. T10 and T11 build preparation is complete. Native verification is outstanding. T12 is the next independent platform task. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T01–T09 complete. T10–T12 build preparation is complete. Platform verification is outstanding. T13 is the next independent task. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -67,6 +67,8 @@ These tasks can proceed independently after T06. Deliver ordinary standalone app
   - [ ] Native Apple SDK link, bundle and runtime checks. No signing or notarization performed.
 
 - [ ] **T12 — Android.** Use the NDK with a minimal Gradle host. Produce an installable test APK for arm64. Verify touch controls, rotation, surface recreation, pause/resume, back navigation and sustained frame pacing on a device or emulator. Record which was used. No unnecessary permissions. Keep signing keys private.
+  - [x] [Android host and build preparation](ANDROID.md) — Gradle 8.10.2 passed `compileDebugJavaWithJavac externalNativeBuildDebug`. NDK r28c and CMake 3.22.1 linked arm64-v8a for API 24 with warnings as errors. JDK 17 compiled the activity against API 35. A Linux Mesa probe drew 360 frames across three ES contexts with one native session.
+  - [ ] APK and device checks deferred. No APK generated and no Android device or emulator used.
 
 ## Release readiness
 

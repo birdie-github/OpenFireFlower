@@ -1,0 +1,9 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+rootProject.name = 'OpenFireFlower'
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }

@@ -63,7 +63,7 @@ The optional player uses [SDL3](https://github.com/libsdl-org/SDL/blob/main/LICE
 | Linux | OpenGL 3.3 core, GLSL 330 core, double buffering | Rendered with SDL 3.2.10 on Mesa llvmpipe offscreen and X11, including an offscreen 3.3 check |
 | [Windows x64](WINDOWS.md) | OpenGL 3.3 core, GLSL 330 core | Configuration and C++ syntax checked. Driver checks pending |
 | [macOS](MACOS.md) | OpenGL 4.1 forward-compatible core, GLSL 330 core | Configuration and C++ syntax checked for arm64 and x86_64. Native checks pending |
-| Android target | OpenGL ES 3.0, GLSL ES 300 with highp float and int declarations | Shared shader bodies compiled and linked in a Mesa ES 3.0 probe. Device and host untested |
+| Android target | OpenGL ES 3.0, GLSL ES 300 with highp float and int declarations | Arm64 library linked. Native context recreation exercised on Mesa ES 3.2. [Android device checks](ANDROID.md) pending |
 | Browser target | WebGL 2, GLSL ES 300 with the same precision declarations | Tested with Emscripten 4.0.20 and headless Chrome 151 using SwiftShader |
 
 All three baselines include vertex arrays, instanced arrays with divisors, integer attributes, vertex IDs, fragment derivatives and additive blending. No optional extension or floating-point color attachment is required. See [WebGL 2 instancing](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/vertexAttribDivisor) and [OpenGL attribute divisors](https://docs.gl/gl3/glVertexAttribDivisor). WebGL 1 and ES 2 are outside this build.
