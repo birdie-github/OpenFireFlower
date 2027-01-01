@@ -24,13 +24,25 @@ For the optional browser smoke test install Python Playwright and Chromium with 
 
 ## Run the desktop player
 
-Install a C++17 compiler, CMake and SDL3 development files (3.2 or newer). Use a driver supporting OpenGL 3.3 core. From the repository root run
+Choose the instructions for your platform. Windows and macOS have been checked at the CMake configuration and C++ syntax stages. Native linking and playback on those systems remain unverified.
+
+| Platform | Build guide | Graphics context |
+| --- | --- | --- |
+| Linux | [Release archive and runtime dependencies](docs/LINUX.md) | OpenGL 3.3 core |
+| Windows x64 | [Visual Studio, SDL3 and portable ZIP](docs/WINDOWS.md) | OpenGL 3.3 core |
+| macOS arm64 or x86_64 | [Application bundle and Retina checks](docs/MACOS.md) | OpenGL 4.1 core |
+
+### Linux desktop build
+
+Install a C++17 compiler, CMake and SDL3 development files (3.2 or newer). From the repository root run
 
 ```sh
 cmake -S . -B ../desktop -DCMAKE_BUILD_TYPE=Release -DOPENFIREFLOWER_DESKTOP=ON
 cmake --build ../desktop --parallel
 ../desktop/openfireflower
 ```
+
+### Desktop controls
 
 The show starts automatically at Medium detail. Allow up to three seconds for the first launch. Pass an unsigned 32-bit seed to change the sequence. The default is 2027.
 
@@ -47,7 +59,7 @@ The show starts automatically at Medium detail. Allow up to three seconds for th
 | F or F11 | Toggle desktop fullscreen |
 | Esc | Exit |
 
-Run `../desktop/openfireflower --smoke` to check rendering and replay in a temporary window. See the [backend notes](docs/RENDERING.md#desktop-development-build) for requirements and test coverage.
+Use `--smoke` with the executable for your platform to check rendering and replay in a temporary window. See the [backend notes](docs/RENDERING.md#desktop-development-build) for requirements and test coverage.
 
 ### Linux release archive
 

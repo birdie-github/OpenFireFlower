@@ -1,7 +1,7 @@
 #include "app/playback.h"
 #include "render/renderer.h"
 
-#include <SDL3/SDL.h>
+#include "graphics.h"
 #include <SDL3/SDL_main.h>
 
 #include <charconv>
@@ -201,10 +201,7 @@ int main(int argc, char** argv)
     try {
         if (!SDL_Init(SDL_INIT_VIDEO))
             throw std::runtime_error(SDL_GetError());
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-        SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+        requestGraphicsContext();
         window = SDL_CreateWindow("OpenFireFlower", 960, 720,
             SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
         if (!window || !(context = SDL_GL_CreateContext(window)))
@@ -214,6 +211,8 @@ int main(int argc, char** argv)
         run(window, test, seed);
     } catch (const std::exception& error) {
         std::cerr << "OpenFireFlower: " << error.what() << '\n';
+        if (!test)
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenFireFlower", error.what(), window);
         result = 1;
     }
     if (context)

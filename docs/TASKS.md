@@ -1,10 +1,10 @@
 # Roadmap and acceptance criteria
 
-**Status** — T09 complete. T10 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T01–T09 complete. T10 and T11 build preparation is complete. Native verification is outstanding. T12 is the next independent platform task. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
-Use a C++17 core, CMake and a small shared GPU rendering layer. Use desktop OpenGL 3.3 core, OpenGL ES 3.0 on Android and WebGL 2 through Emscripten for the browser. Prefer an SDL3 host for native windows, input and lifecycle if the first portability check supports it. Use the browser's canvas, animation callback and a thin HTML/JS host. Avoid shipping a browser runtime, scripting engine, image decoder, external asset pack or GUI toolkit. Keep the dependency decision reversible until the platform check.
+Use a C++17 core, CMake and a small shared GPU rendering layer. Use desktop OpenGL 3.3 core (4.1 core on macOS), OpenGL ES 3.0 on Android and WebGL 2 through Emscripten for the browser. Use SDL3 for desktop windows, input and lifecycle. Use the browser's canvas, animation callback and a thin HTML/JS host. Avoid shipping a browser runtime, scripting engine, image decoder, external asset pack or GUI toolkit. Keep the dependency decision reversible until the platform check.
 
 | Proposed path | Add when needed |
 | --- | --- |
@@ -57,7 +57,15 @@ These tasks can proceed independently after T06. Deliver ordinary standalone app
 
   Evidence — [Linux Release archive](LINUX.md) built with GCC 14.2 and `cpack -G TGZ`. Verified SHA-256, relocation, `readelf -d` (no RPATH/RUNPATH) and `ldd` with system runtime dependencies available. Extracted binary passed `--smoke` on Xvfb/JWM with Mesa llvmpipe at 96 and 144 DPI (1× and 1.5×). Tested fullscreen startup, F/F11, window size restoration, focus changes, minimize/restore and clean Alt+F4 and Esc exits. Six CTests passed in Release and ASan/UBSan builds with leak detection disabled. Wayland unavailable (no compositor and Unix sockets blocked). Physical GPU and mixed-monitor scaling untested.
 - [ ] **T10 — Windows.** Build an x64 release and portable ZIP. Check the runtime DLL set on a clean system, DPI changes, graphics initialization errors, fullscreen and exit without installation.
+
+  - [x] [Build preparation](WINDOWS.md) — CMake generated Windows x64 Release rules with static SDL 3.2.10, GUI entry point and ZIP staging. Clang 19 targeting x86_64-windows-gnu passed syntax checks for all 15 C++ files. Fixed the missing return in the SDL capture entry point.
+  - [ ] Native MSVC link, package and clean-system checks. No binaries or archives requested for this pass.
+
 - [ ] **T11 — macOS.** Build an application bundle and verify the selected graphics context and shader version on macOS. Exercise Retina backing size, native fullscreen, suspend and quit. Document tested architectures and signing or notarization status. Keep distribution credentials outside the repository.
+
+  - [x] [Build preparation](MACOS.md) — CMake generated Release rules for arm64 and x86_64 with static SDL 3.2.10. Checked the generated plist, executable name and link inputs. Clang 19 passed syntax checks for all 15 C++ files on both targets.
+  - [ ] Native Apple SDK link, bundle and runtime checks. No signing or notarization performed.
+
 - [ ] **T12 — Android.** Use the NDK with a minimal Gradle host. Produce an installable test APK for arm64. Verify touch controls, rotation, surface recreation, pause/resume, back navigation and sustained frame pacing on a device or emulator. Record which was used. No unnecessary permissions. Keep signing keys private.
 
 ## Release readiness

@@ -56,11 +56,13 @@ Avoid per-particle driver calls, CPU readbacks, per-frame shader compilation and
 
 ## Desktop development build
 
-The optional player uses [SDL3](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) (zlib license) for the window, input, clock and context. It is the only added direct library dependency. Install the matching shared library at runtime or bundle it with its license and applicable notices. No graphics SDK, SDL or GL loader is needed for the default headless build.
+The optional player uses [SDL3](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) (zlib license) for the window, input, clock and context. It is the only added direct library dependency. The Windows and macOS source-checkout instructions link SDL3 statically. Shared builds require the matching runtime library. Keep applicable dependency notices with distributions. No graphics SDK, SDL or GL loader is needed for the default headless build.
 
 | Backend | Context and shader requirements | Verification |
 | --- | --- | --- |
-| Desktop | OpenGL 3.3 core, GLSL 330 core, double buffering | Rendered on Linux Mesa llvmpipe 25.0.7 with SDL 3.2.10 offscreen, including Mesa restricted to 3.3 |
+| Linux | OpenGL 3.3 core, GLSL 330 core, double buffering | Rendered with SDL 3.2.10 on Mesa llvmpipe offscreen and X11, including an offscreen 3.3 check |
+| [Windows x64](WINDOWS.md) | OpenGL 3.3 core, GLSL 330 core | Configuration and C++ syntax checked. Driver checks pending |
+| [macOS](MACOS.md) | OpenGL 4.1 forward-compatible core, GLSL 330 core | Configuration and C++ syntax checked for arm64 and x86_64. Native checks pending |
 | Android target | OpenGL ES 3.0, GLSL ES 300 with highp float and int declarations | Shared shader bodies compiled and linked in a Mesa ES 3.0 probe. Device and host untested |
 | Browser target | WebGL 2, GLSL ES 300 with the same precision declarations | Tested with Emscripten 4.0.20 and headless Chrome 151 using SwiftShader |
 

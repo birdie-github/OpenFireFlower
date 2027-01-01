@@ -2,7 +2,7 @@
 #include "app/playback.h"
 #include "render/renderer.h"
 
-#include <SDL3/SDL.h>
+#include "graphics.h"
 #include <SDL3/SDL_main.h>
 
 #include <fstream>
@@ -15,10 +15,7 @@ int main(int, char**)
 {
     if (!SDL_Init(SDL_INIT_VIDEO))
         throw std::runtime_error(SDL_GetError());
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    requestGraphicsContext();
     // All captures use the lower left of this fixed-size drawable.
     auto window = SDL_CreateWindow("OpenFireFlower calibration", 960, 960, SDL_WINDOW_OPENGL);
     auto context = window ? SDL_GL_CreateContext(window) : nullptr;
@@ -52,4 +49,5 @@ int main(int, char**)
     SDL_GL_DestroyContext(context);
     SDL_DestroyWindow(window);
     SDL_Quit();
+    return 0;
 }

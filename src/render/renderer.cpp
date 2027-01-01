@@ -88,7 +88,8 @@ Renderer::Renderer()
     gl.GetIntegerv(GL_CONTEXT_PROFILE_MASK, &profile);
     if (major*10 + minor < 33 || !(profile & GL_CONTEXT_CORE_PROFILE_BIT))
         throw std::runtime_error("OpenGL 3.3 core or newer required");
-    std::cout << gl.GetString(GL_VERSION) << " / " << gl.GetString(GL_RENDERER) << '\n';
+    std::cout << gl.GetString(GL_VERSION) << " / " << gl.GetString(GL_RENDERER)
+              << " / GLSL " << gl.GetString(GL_SHADING_LANGUAGE_VERSION) << '\n';
     GLint encoding = 0;
     gl.GetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_BACK_LEFT,
         GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &encoding);
