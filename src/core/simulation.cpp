@@ -23,6 +23,7 @@ int priority(Kind kind)
     switch (kind) {
     case Kind::mote:
     case Kind::ember: return 0;
+    case Kind::spray:
     case Kind::star: return 1;
     case Kind::flash: return 2;
     default: return 3;
@@ -125,7 +126,14 @@ bool Simulation::launch(Vec3 position, Vec3 velocity, Recipe r)
     p.velocity = velocity;
     p.to = r.primary_color;
     p.recipe = r;
-    p.emitter = emitter(effects_, r, true);
+    if (r.comet) {
+        p.kind = Kind::comet;
+        p.from = r.primary_color;
+        p.to = {0.7, 0.4, 0};
+        p.emitter = {0.02, 0.06/r.density, 0, effects_.uniform(0.1, 1.5)};
+    } else {
+        p.emitter = emitter(effects_, r, true);
+    }
     put(p);
     return true;
 }
@@ -193,14 +201,14 @@ void Simulation::group(const Particle& parent, bool companion)
     }
 }
 
-void Simulation::embers(const Particle& parent)
+void Simulation::embers(Vec3 position, int requested)
 {
-    const int count = admit(parent.recipe.primary, Kind::ember);
+    const int count = admit(requested, Kind::ember);
     const Directions sphere({0, 1, 0});
     for (int i = 0; i < count; ++i) {
         Particle p;
         p.kind = Kind::ember;
-        p.position = parent.position;
+        p.position = position;
         const Vec3 direction = sphere.sample(effects_, {});
         p.velocity = offset({}, direction, 1.9 * effects_.uniform(0.2, 0.5));
         p.lifetime = ticks(effects_.uniform(0.5, 1.5));
@@ -211,18 +219,51 @@ void Simulation::embers(const Particle& parent)
     }
 }
 
+void Simulation::spray(Vec3 position, int density)
+{
+    const int requested = int(effects_.uniform(0, 9*density));
+    const int count = admit(requested, Kind::spray);
+    if (count) {
+        const Directions sphere({0, 1, 0});
+        // The instantaneous source has no travel time. Only the drift axis survives.
+        const Directions directions(sphere.sample(effects_, {}));
+        const double start = effects_.uniform(0, pi/2);
+        const Band band = Band::polar(start, effects_.uniform(0, pi/2));
+        const double speed = effects_.uniform(0.5, 1.5);
+        Particle p;
+        p.kind = Kind::spray;
+        p.position = position;
+        p.lifetime = ticks(effects_.uniform(0.2, 1.5));
+        p.size = 0.8;
+        p.from = {effects_.uniform(0,1), effects_.uniform(0,1), effects_.uniform(0,1)};
+        p.to = {0.7, 0.4, 0};
+        for (int i = 0; i < count; ++i) {
+            const Vec3 direction = directions.sample(effects_, band);
+            p.velocity = offset({}, direction, 1.9*effects_.uniform(0, speed));
+            put(p);
+        }
+    }
+    embers(position, requested);
+}
+
 void Simulation::deposits(const Particle& source, Deposits due, Vec3 start)
 {
-    const int count = admit(due.count, Kind::mote);
+    const bool comet = source.kind == Kind::comet;
+    const int count = comet ? due.count : admit(due.count, Kind::mote);
     const Directions sphere({0, 1, 0});
     const Emitter& e = source.emitter;
     const Vec3 segment = offset(source.position, start, -1);
     for (int i = 0; i < count; ++i) {
         const double fraction = std::clamp((due.first + i*due.spacing)/h, 0.0, 1.0);
+        const Vec3 position = offset(start, segment, fraction);
+        if (comet) {
+            spray(position, source.recipe.density);
+            continue;
+        }
         const double u = (source.age - 1 + fraction) / source.lifetime;
         Particle p;
         p.kind = Kind::mote;
-        p.position = offset(start, segment, fraction);
+        p.position = position;
         const Vec3 direction = sphere.sample(effects_, {});
         p.velocity = offset({}, direction, effects_.uniform(0, e.drift));
         p.lifetime = ticks(e.base_life * (1 - 0.8*u));
@@ -247,7 +288,8 @@ void Simulation::tick()
         if (p.kind == Kind::mote) {
             p.position = offset(p.position, p.velocity, h);
         } else {
-            const double gravity = p.kind == Kind::shell ? 1 : p.kind == Kind::flash ? 0 :
+            const double gravity = p.kind == Kind::comet ? 6 : p.kind == Kind::shell ? 1 :
+                                   (p.kind == Kind::flash || p.kind == Kind::spray) ? 0 :
                                    p.kind == Kind::ember ? 0.3 : 0.5;
             advance(p.position, p.velocity, gravity);
             p.velocity = offset(p.velocity, p.acceleration, h);
@@ -272,7 +314,7 @@ void Simulation::tick()
     }
     for (auto& p : previous_) {
         if (bursting(p) && p.age == p.lifetime)
-            embers(p);
+            embers(p.position, p.recipe.primary);
         if (p.emitter.spacing > 0) {
             const Deposits due = p.emitter.consume(h);
             if (due.count)

@@ -2,7 +2,7 @@
 
 A project to bring **magna’s FireFlower** to the web and to Linux, Windows, macOS and Android through an independent implementation.
 
-**Status** — The headless C++17 core simulates manually launched shells, two burst generations, companions, embers, flashes and persistent trails. There is no renderer or playable build yet.
+**Status** — The headless C++17 core runs a seeded automatic show with seven selectors, four detail levels, two burst generations, companions, embers, flashes and persistent trails. There is no renderer or playable build yet.
 
 ## Build and test
 
@@ -14,7 +14,13 @@ cmake --build ../build
 (cd ../build && ctest --output-on-failure)
 ```
 
-For a complete flight, construct `Simulation(seed, capacity)`, call `launch(position, velocity, recipe)` between ticks and advance with `tick()` at 60 Hz. Inspect `particles()` before the next mutation. Each `Recipe` specifies counts, colors and trail settings. Carriers draw individual child counts unless overridden for a fixture. The simulation defaults to 38,000 live particles. Under pressure shells and carriers take priority, then flashes, stars and finally embers and motes. `dropped()` counts rejected births and evictions. Missed deposits never carry over.
+Run `../build/show_stats` to reproduce the [headless statistics report](docs/SHOW_STATS.md). It samples recipes without opening a window.
+
+For automatic playback construct `Show(seed, detail, capacity)` and call `tick()` exactly 60 times per simulated second. It returns each scheduled launch even when capacity prevents admission. Inspect `simulation().particles()` for the live population. The default detail is Medium. Use `settings(detail).sprite_scale` for presentation.
+
+For replay record the revision, sampler version, 32-bit seed, detail, capacity, `phase()` and `elapsed()` tick count. Recreate the show and advance from tick zero. The timing stream draws the initial phase even when a fixture supplies one. Recipe and particle streams use separate seeds derived by XOR with `0xa511e9b3` and `0x63d83595` respectively. Particle culling can change the picture without shifting the launch sequence.
+
+For a manual flight, construct `Simulation(seed, capacity)`, call `launch(position, velocity, recipe)` between ticks and advance with `tick()` at 60 Hz. Inspect `particles()` before the next mutation. Each `Recipe` specifies counts, colors and trail settings. Carriers draw individual child counts unless overridden for a fixture. The simulation defaults to 38,000 live particles. Under pressure shells and carriers take priority, then flashes, stars and finally embers and motes. `dropped()` counts rejected births and evictions. Missed deposits never carry over.
 
 For a repeatable burst, pass the detonation to `Burst` with a seeded `Sampler`, shape, count, primary color and envelope. Sampler v1 uses C++ `std::mt19937` with a 32-bit seed and scales each output by 2⁻³². Equal bounds consume no draw. The first group uses direct bloom lifetimes of 2–2.5 seconds rounded up to whole ticks. Advance it starting on the tick after detonation.
 

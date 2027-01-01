@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — T03 complete. T04 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T04 complete. T05 is next. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -30,7 +30,9 @@ Create only directories needed for current work. Do not make desktop development
 - [x] **T03 — Generations and trails.** Add carriers, companions, short ember clouds, distinct burst flashes, staggered child fuses and persistent motes. Cover within-tick event spacing, drift, aging and simultaneous birth/death. Exercise tiny capacity and a 38,000-particle load without unbounded pending events.
 
   Evidence (Linux, GCC 14.2) — `cmake --build ../build -j4` and `ctest --test-dir ../build --output-on-failure` passed all three tests, also with T01 warning and sanitizer flags and leak detection disabled. Verified staggered and simultaneous deaths, zero-child flashes, fractional deposits, drift, aging and drain at capacities 0, 3 and 38,000. The stress fixture forces 150 children per carrier and drops over five million births without queuing retries. Headless tests only, no frame-rate claim.
-- [ ] **T04 — Automatic show.** Implement the [family recipes](EFFECTS.md), randomized launch phase, conditional selector overrides, forced rare comet, selector epochs, four detail settings and seed replay. Produce a headless statistics report. Check selector distributions and verify independence from presentation and dropped optional particles.
+- [x] **T04 — Automatic show.** Implement the [family recipes](EFFECTS.md), randomized launch phase, conditional selector overrides, forced rare comet, selector epochs, four detail settings and seed replay. Produce a headless statistics report. Check selector distributions and verify independence from presentation and dropped optional particles.
+
+  Evidence (Linux, GCC 14.2) — `cmake --build ../release -j4` and `ctest --test-dir ../release --output-on-failure` passed all five tests, also with T01 sanitizer flags and leak detection disabled. [28,000 recipes](SHOW_STATS.md) sampled by `../release/show_stats`. Checked conditional boundaries, forced comet, ten minutes of scheduler ticks and matching 40-second launch logs at 30/60/144 Hz with capacities 8/38,000/0. Headless only.
 
 ## First picture and web demo
 

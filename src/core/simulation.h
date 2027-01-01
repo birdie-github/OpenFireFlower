@@ -8,7 +8,7 @@
 
 namespace fireflower {
 
-enum class Kind { shell, carrier, star, ember, flash, mote };
+enum class Kind { shell, carrier, star, ember, flash, mote, comet, spray };
 enum class Trail { off, standard, close, accelerated, long_glitter };
 
 struct Recipe {
@@ -21,6 +21,7 @@ struct Recipe {
     bool pulse = false;
     bool glitter = false;
     bool dense = false;
+    bool comet = false;
     Vec3 primary_color{1, 0, 0};
     Vec3 companion_color{0, 0, 1};
     std::optional<Band> fixed_shape;
@@ -63,7 +64,8 @@ private:
     void put(const Particle& particle);
     void group(const Particle& parent, bool companion);
     void flash(const Particle& parent);
-    void embers(const Particle& parent);
+    void embers(Vec3 position, int requested);
+    void spray(Vec3 position, int density);
     void deposits(const Particle& source, Deposits due, Vec3 start);
 
     int capacity_;

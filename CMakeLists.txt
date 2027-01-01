@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 project(OpenFireFlower LANGUAGES CXX)
 
-add_library(fireflower_core STATIC src/core/shell.cpp src/core/burst.cpp src/core/simulation.cpp)
+add_library(fireflower_core STATIC src/core/shell.cpp src/core/burst.cpp src/core/simulation.cpp src/core/show.cpp)
 target_compile_features(fireflower_core PUBLIC cxx_std_17)
 target_include_directories(fireflower_core PUBLIC src)
 
@@ -16,4 +16,13 @@ if(BUILD_TESTING)
     add_executable(simulation_test tests/simulation.cpp)
     target_link_libraries(simulation_test PRIVATE fireflower_core)
     add_test(NAME generations_and_trails COMMAND simulation_test)
+endif()
+
+add_executable(show_stats tests/show_stats.cpp)
+target_link_libraries(show_stats PRIVATE fireflower_core)
+if(BUILD_TESTING)
+    add_test(NAME selector_distributions COMMAND show_stats)
+    add_executable(show_test tests/show.cpp)
+    target_link_libraries(show_test PRIVATE fireflower_core)
+    add_test(NAME automatic_show COMMAND show_test)
 endif()
