@@ -10,6 +10,8 @@ struct Vec3 {
     double x, y, z;
 };
 
+void advance(Vec3& position, Vec3& velocity, double gravity);
+
 struct Detonation {
     Vec3 position;
     Vec3 velocity;
