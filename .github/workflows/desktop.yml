@@ -1,0 +1,62 @@
+name: Desktop builds
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: Linux-Ubuntu22.04-x64
+          - os: windows-2022
+            name: Windows-x64
+          - os: macos-15
+            name: macOS-universal
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGE: OpenFireFlower-${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL
+          ref: 877399b2b2cf21e67554ed9046410f268ce1d1b2 # release-3.2.10
+          path: SDL3
+          persist-credentials: false
+      - name: Install Linux window and graphics headers
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libegl1-mesa-dev libgl1-mesa-dri \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols libdecor-0-dev
+      - name: Build and test
+        run: |
+          args=()
+          case "$RUNNER_OS" in
+            Windows) args=(-G "Visual Studio 17 2022" -A x64 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded) ;;
+            macOS) args=("-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64") ;;
+          esac
+          cmake -S . -B ../build -DCMAKE_BUILD_TYPE=Release -DOPENFIREFLOWER_DESKTOP=ON \
+            -DOPENFIREFLOWER_SDL_SOURCE="$GITHUB_WORKSPACE/SDL3" "${args[@]}"
+          cmake --build ../build --config Release --parallel 3
+          ctest --test-dir ../build -C Release --output-on-failure --no-tests=error
+          cmake --install ../build --config Release --prefix "$GITHUB_WORKSPACE/$PACKAGE"
+      - name: Archive and check extracted binaries
+        run: bash .github/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0

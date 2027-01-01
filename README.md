@@ -23,6 +23,7 @@ The entire static site is in `../web-build/OpenFireFlower/`. Keep `index.html`, 
 For the optional browser smoke test install Python Playwright and Chromium with `python3 -m pip install playwright` and `python3 -m playwright install chromium`. Run `python3 tests/web_smoke.py ../web-build`. This test starts its own loopback server and uses Chromium software rendering. Playwright is a test dependency only. See the [Emscripten license](https://github.com/emscripten-core/emscripten/blob/4.0.20/LICENSE) for the toolchain and runtime terms.
 
 ## Run the desktop player
+[Desktop CI](docs/CI.md) builds Windows x64, Ubuntu 22.04 x86-64 and universal macOS test archives with static SDL3. See the [workflow runs](https://github.com/birdie-github/OpenFireFlower/actions/workflows/desktop.yml) for checksums, sizes and test results.
 
 Choose the instructions for your platform. Windows and macOS have been checked at the CMake configuration and C++ syntax stages. Native linking and playback on those systems remain unverified.
 
@@ -129,6 +130,6 @@ All credit for the original FireFlower goes to **magna**. This is an unofficial 
 
 The specification draws on the supplied release documentation, technical analysis of the 1.70a executable and measurements from a separate experimental translation. The latter was useful for testing hypotheses. It has known differences from the Windows program and is excluded from the implementation inputs. We have not validated the entire specification against native playback. This is an independent implementation plan with a disclosed analysis history, not a claim of an entirely black-box study.
 
-Keep the original executable, translated routines, resource data and extracted artwork out of this repository. Create new source and procedural artwork. The original distribution describes FireFlower as freeware. We claim no rights to license the original. MIT is proposed for independently authored project code, subject to the maintainer’s license decision.
+Keep the original executable, translated routines, resource data and extracted artwork out of this repository. Create new source and procedural artwork. The original distribution describes FireFlower as freeware. We claim no rights to license the original. The independently authored project code is available under the [MIT license](LICENSE). SDL retains its own zlib license.
 
 If you are magna or have a public way to reach the author, we would love to hear from you through a [GitHub issue](https://github.com/birdie-github/OpenFireFlower/issues). Please keep private contact details private.

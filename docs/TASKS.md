@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-**Status** — T01–T09 complete. T10–T12 build preparation is complete. Platform verification is outstanding. T13 desktop and browser results are recorded. Hardware checks remain open. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
+**Status** — T01–T09 complete. T10–T12 build preparation is complete. Platform verification is outstanding. T13 desktop and browser results are recorded. Desktop CI is configured. Native checks remain open. Work in order unless a task explicitly allows another prerequisite. Check a task only when its acceptance criteria are satisfied. Add evidence beside it. See [AGENTS.md](../AGENTS.md).
 
 ## Proposed architecture
 
@@ -76,3 +76,5 @@ These tasks can proceed independently after T06. Deliver ordinary standalone app
   - [x] [Desktop and browser baselines](PERFORMANCE.md) — Release CTest, SDL smoke, 10 s warm-up and 60 s replay plus controlled count, viewport, overlap and halo tests. Chrome 151 logged 625 callbacks over 60 s. No playback optimization applied.
   - [ ] Hardware-accelerated graphics and phone performance, Android thermal behavior and ten-minute platform soaks remain unverified.
 - [ ] **T14 — Automation and release.** Add or consolidate target-specific CI builds and headless tests. Verify artifacts from clean checkouts and document optional SDKs, download sizes, runtime dependencies, licenses and checksums. Confirm the license for independently authored code with the maintainer before release. Link only tested builds and authorized deployments.
+  - [x] [Desktop workflow and verification](CI.md) — Windows x64, Ubuntu 22.04 x64 and universal macOS only. MIT confirmed for independent code. actionlint 1.7.7 passed. A clean Debian 13 offscreen-only static SDL build passed all six tests, package extraction, license and executable comparisons, SHA-256 and Mesa smoke. See each Actions summary for actual archive sizes and hashes.
+  - [ ] Confirm all three hosted jobs and downloaded artifacts before announcing builds.

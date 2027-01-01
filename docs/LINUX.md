@@ -29,7 +29,7 @@ The player uses the drawable size in physical pixels. Changing keyboard focus al
 
 ## Dependencies
 
-Use a matching CPU architecture, an X11 or Wayland desktop and a graphics driver supporting OpenGL 3.3 core. The archive uses system libraries. Install the SDL3 runtime (3.2 or newer) and its dependencies from your distribution. The player uses SDL3 to load GL functions. It needs no separate GL loader package.
+Use a matching CPU architecture, an X11 or Wayland desktop and a graphics driver supporting OpenGL 3.3 core. The Ubuntu 22.04 CI archive links SDL3 statically. For a build linked against system SDL3, install the SDL3 runtime (3.2 or newer) and its dependencies from your distribution. The player uses SDL3 to load GL functions. It needs no separate GL loader package.
 
 The Debian 13 x86-64 Release build with GCC 14.2 directly requires `libSDL3.so.0`, `libstdc++.so.6`, `libgcc_s.so.1`, `libm.so.6` and `libc.so.6`. Its highest referenced GLIBC and GLIBCXX symbol versions are 2.35 and 3.4.32. SDL3 and the driver can have additional requirements. On older systems build from source against local libraries. Inspect your installation with
 
